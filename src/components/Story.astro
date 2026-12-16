@@ -1,0 +1,144 @@
+---
+// The tour: text steps scroll on the left, one Wownote window stays in view on the right and plays each step.
+import Window from '../demo/Window.astro';
+import { ADAPTERS } from '../data/agents';
+
+// Step text may hold <b> for the one phrase a scanning reader should catch.
+const steps = [
+  {
+    id: 'html', label: 'AI notes', kicker: 'AI notes',
+    title: 'Describe a note. Wownote calls an agent to make it.',
+    text: 'Say in your own words what the note is for. Your AI agent writes it as a <b>web page in your notes folder</b>, with nothing to copy out of a chat, and the page opens as soon as it’s ready.',
+  },
+  {
+    id: 'agents', label: 'Agents', kicker: 'Agents',
+    title: 'Works with the AI agent you already use',
+    text: `Wownote supports <b>${ADAPTERS.length} AI agents</b>, so you keep the agent and the account you already have. Whichever you choose can build a page, and change it later when you ask in plain words.`,
+    agents: true,
+  },
+  {
+    id: 'components', label: 'Components', kicker: 'Components',
+    title: 'Built-in components save your agent tokens',
+    text: 'Wownote comes with <b>21 components</b>, such as charts, timelines, tabs and quizzes, and teaches your agent how to use them. The agent writes one short tag instead of the code behind a chart, so a page takes <b>fewer tokens</b> and matches your Wownote theme.',
+  },
+  {
+    id: 'pick', label: 'Pick and send', kicker: 'Pick and send',
+    title: 'Point at what’s wrong. Say how to fix it.',
+    text: 'When a page is almost right, pick the blocks, an area or the words that need work, and say what should change. Your agent gets <b>exactly the parts you picked</b>, so a short message is enough.',
+  },
+  {
+    id: 'map', label: 'Mind maps', kicker: 'Mind maps', fresh: true,
+    title: 'Write an outline. Wownote draws the map.',
+    text: 'A mind map in Wownote is a <b>plain Markdown list</b>. Change the text or the map, and the other follows, so you and your agent can both work on it.',
+  },
+  {
+    id: 'board', label: 'Boards', kicker: 'Boards', fresh: true,
+    title: 'Lay out your ideas on a board',
+    text: 'Put cards, flowchart shapes and whole notes on one canvas, and connect them with arrows, so a whole process fits on one screen. Boards are <b>.canvas files</b>, which Obsidian opens too.',
+  },
+  {
+    id: 'git', label: 'Git', kicker: 'Git',
+    title: 'Keep a history of your notes with Git',
+    text: 'Wownote <b>commits your changes for you</b>, with the message already written, and pushes them to GitHub or another server. Git keeps each version you commit, so you can look back at it or bring it back.',
+  },
+  {
+    id: 'secret', label: 'Secrets', kicker: 'Secrets',
+    title: 'Keep passwords and keys in your notes',
+    text: 'Keep the password next to the steps that use it. Wownote <b>encrypts it inside the note</b>, and only your passphrase opens it. While it’s locked, nothing on your computer can read it, your agent included.',
+  },
+];
+---
+<section class="story" id="tour">
+  <h2 class="sr-only">How it works</h2>
+  <div class="wide grid">
+    <div class="steps">
+      {steps.map((s) => (
+        <article class="step" data-step={s.id} id={`step-${s.id}`}>
+          <span class="kicker">{s.kicker}{s.fresh && <em>New</em>}</span>
+          <h3>{s.title}</h3>
+          <p set:html={s.text} />
+          {s.agents && <ul class="names">{ADAPTERS.map((a) => <li>{a}</li>)}</ul>}
+        </article>
+      ))}
+    </div>
+    <div class="stick">
+      <div class="fit" data-fit><Window /></div>
+      <nav class="scenes" aria-label="Tour steps">
+        {steps.map((s) => <a href={`#step-${s.id}`} data-go={s.id}>{s.label}</a>)}
+      </nav>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountDemo } from '../demo/player';
+
+  const root = document.querySelector<HTMLElement>('[data-wn]')!;
+  const fit = document.querySelector<HTMLElement>('[data-fit]')!;
+  const demo = mountDemo(root);
+  const links = [...document.querySelectorAll<HTMLElement>('[data-go]')];
+  const steps = [...document.querySelectorAll<HTMLElement>('[data-step]')];
+
+  // Draw the 880 x 600 window at whatever width its column has.
+  new ResizeObserver(() => {
+    const k = Math.min(1, fit.parentElement!.clientWidth / 880);
+    root.style.transform = `scale(${k})`;
+    fit.style.height = `${600 * k}px`;
+  }).observe(fit.parentElement!);
+
+  let inView = false;
+  let current = 'html';
+  const activate = (id: string) => {
+    current = id;
+    for (const s of steps) s.classList.toggle('on', s.dataset.step === id);
+    for (const l of links) l.classList.toggle('on', l.dataset.go === id);
+    if (inView) demo.play(id);
+  };
+  // The step crossing the middle of the screen is the one playing.
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) activate((e.target as HTMLElement).dataset.step!);
+  }, { rootMargin: '-48% 0px -48% 0px' });
+  steps.forEach((s) => io.observe(s));
+  // Nothing plays while the tour is off screen.
+  new IntersectionObserver(([e]) => {
+    inView = e.isIntersecting;
+    if (inView) demo.play(current); else demo.stop();
+  }).observe(document.querySelector('#tour')!);
+  steps[0].parentElement!.classList.add('live');
+  activate('html');
+</script>
+
+<style>
+  /* With the hero's 32px below the strip, the 128px between sections. */
+  .story { padding: 96px 0 0; }
+  /* Text on the page's left edge (.wrap's); the right edge is a 1360px band's, so the window gets the extra width. */
+  .wide { margin: 0 max(24px, calc((100% - 1360px) / 2)) 0 max(24px, calc((100% - 1200px) / 2)); }
+  .grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 48px; }
+  .step { min-height: 88vh; display: flex; flex-direction: column; justify-content: center; transition: opacity .35s; }
+  /* Dimmed only once the script runs: it is what lights the current step, so without it every step stays readable. */
+  .steps.live .step:not(.on) { opacity: .32; }
+  .step .kicker em { font-style: normal; margin-left: 8px; color: var(--coral); }
+  h3 { font-size: 30px; line-height: 1.15; letter-spacing: -0.015em; font-weight: 800; margin: 12px 0 16px; }
+  .step p { font-size: 18px; color: var(--fg-muted); margin: 0; }
+  .step p :global(b) { color: var(--fg); font-weight: 700; }
+  .names { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
+  .names li { font-size: 12px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-muted); background: var(--surface); }
+  .stick { position: sticky; top: max(76px, calc(50vh - 318px)); align-self: start; display: flex; flex-direction: column; align-items: center; }
+  .fit { width: 100%; max-width: 880px; position: relative; }
+  .fit :global(.wn) { transform-origin: top left; position: absolute; left: 0; top: 0; }
+  .scenes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 16px; }
+  .scenes a { font-size: 14px; text-decoration: none; color: var(--fg-muted); padding: 4px 12px; border-radius: 999px; border: 1px solid transparent; transition: color .2s, border-color .2s, background .2s; }
+  .scenes a:hover { color: var(--fg); }
+  .scenes a.on { color: var(--fg); border-color: var(--line); background: var(--surface); }
+  /* Room below the last step, so the window stays put while it is read. */
+  @media (min-width: 1101px) { .step:last-child { min-height: 74vh; } }
+
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: 1fr; gap: 0; }
+    .stick { order: -1; top: 56px; z-index: 2; background: var(--bg); padding: 12px 0 8px; }
+    .scenes { display: none; }
+    .step { min-height: 62vh; padding: 32px 0; }
+    h3 { font-size: 24px; }
+    .step p { font-size: 16px; }
+  }
+</style>

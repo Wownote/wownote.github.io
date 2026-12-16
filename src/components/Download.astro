@@ -1,0 +1,84 @@
+---
+import Callout from './Callout.astro';
+import { PLATFORMS } from '../data/platforms';
+import { ADAPTERS } from '../data/agents';
+import { EXT, repoLink } from '../data/site';
+import symbol from '../assets/logo/wownote-symbol.svg';
+
+const order = (['linux', 'windows', 'mac'] as const).map((id) => PLATFORMS.find((p) => p.id === id)!);
+const dl = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>';
+---
+<section class="end" id="download">
+  <div class="wrap">
+    <img src={symbol.src} alt="" width="72" height="72" />
+    <h2>Download Wownote</h2>
+    <p class="lead">Turn your next note into a web page.</p>
+    <div class="seg" role="tablist" aria-label="System">
+      {order.map((p) => <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`pane-${p.id}`} data-tab={p.id}>{p.name}</button>)}
+    </div>
+    {order.map((p) => (
+      <div class="pane" role="tabpanel" id={`pane-${p.id}`} aria-labelledby={`tab-${p.id}`} data-pane={p.id}>
+        <a class="btn pri big" href={p.files[0].href}><Fragment set:html={dl} />Download {p.files[0].label}</a>
+        {p.files[1] && <p class="alt">Or the <a href={p.files[1].href}>{p.files[1].label}</a>{p.files[1].after}</p>}
+        {p.warn && <p class="warn">{p.warn} <a href="#unsigned">Why Wownote isn’t signed</a></p>}
+      </div>
+    ))}
+    <p class="meta"><a href={repoLink('/releases/latest')} {...EXT}>Release notes</a></p>
+    <Callout><p>Wownote doesn’t include an AI agent or Git. Install one of the {ADAPTERS.length} supported agents to make pages with AI, and Git to commit and push.</p></Callout>
+  </div>
+  <script is:inline>
+    // Inline, so the visitor's system is picked before the first paint; without scripts every system's files show.
+    (function () {
+      var box = document.currentScript.closest('section');
+      var tabs = Array.prototype.slice.call(box.querySelectorAll('[data-tab]'));
+      var pick = function (id, focus) {
+        box.dataset.pick = id;
+        tabs.forEach(function (t) {
+          var on = t.dataset.tab === id;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          if (on && focus) t.focus();
+        });
+      };
+      var os = document.documentElement.dataset.os;
+      pick(tabs.some(function (t) { return t.dataset.tab === os; }) ? os : tabs[0].dataset.tab);
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { pick(t.dataset.tab); });
+        t.addEventListener('keydown', function (e) {
+          var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (step) pick(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true);
+        });
+      });
+    })();
+  </script>
+</section>
+
+<style>
+  .end { text-align: center; padding: 128px 0 96px; }
+  .end img { width: 72px; margin: 0 auto 24px; }
+  .end .lead { margin: 0 auto; }
+  .seg { display: none; gap: 4px; padding: 4px; margin-top: 32px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .seg button { font: 700 15px var(--ui-font); color: var(--fg-muted); background: none; border: 0; padding: 8px 24px; border-radius: 10px; cursor: pointer; }
+  .seg button:hover { color: var(--fg); }
+  .seg button[aria-selected='true'] { background: var(--accent-soft); color: var(--fg); box-shadow: inset 0 0 0 1px var(--accent); }
+  .pane { margin-top: 24px; }
+  .end[data-pick] .seg { display: inline-flex; }
+  .end[data-pick] .pane { display: none; }
+  .end[data-pick='linux'] .pane[data-pane='linux'],
+  .end[data-pick='windows'] .pane[data-pane='windows'],
+  .end[data-pick='mac'] .pane[data-pane='mac'] { display: block; }
+  .btn.big { height: 56px; padding: 0 32px; font-size: 17px; border-radius: 15px; }
+  .btn.big :global(svg) { width: 18px; height: 18px; }
+  .alt { margin: 12px 0 0; font-size: 14px; color: var(--text-faint); }
+  .warn { margin: 12px auto 0; max-width: 60ch; font-size: 14px; color: var(--text-faint); text-wrap: balance; }
+  /* On a line of its own, so the steps before it don't break mid-phrase to make room. */
+  .warn a { display: block; width: fit-content; margin: 4px auto 0; }
+  .meta { margin: 16px 0 0; font-size: 14px; }
+  .alt a, .warn a, .meta a { color: var(--accent); text-underline-offset: 3px; }
+  /* A larger tap area than the 14px text gives, without moving anything. */
+  .meta a { position: relative; }
+  .meta a::after { content: ''; position: absolute; inset: -4px -8px; }
+  @media (max-width: 560px) {
+    .seg button { padding: 8px 16px; }
+  }
+</style>

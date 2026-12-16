@@ -1,0 +1,75 @@
+---
+import { ADAPTERS } from '../data/agents';
+import { DISCUSSIONS_URL, EXT } from '../data/site';
+
+const agents = `${ADAPTERS.slice(0, -1).join(', ')} and ${ADAPTERS.at(-1)}`;
+const faq = [
+  { q: 'Which AI agents work with Wownote?', a: `${ADAPTERS.length} of them: ${agents}. Each is a separate program from its maker, with its own account. Wownote finds the ones installed on your computer.` },
+  { q: 'Is Wownote free?', a: 'Yes. Your AI agent is a separate program, and costs what its maker charges, as it would outside Wownote.' },
+  { q: 'Which systems does it run on?', a: 'Windows, macOS and Linux. The download button offers the file for the computer you’re on, and the download section lists every file.' },
+  {
+    id: 'unsigned',
+    q: 'Why does my computer warn me before Wownote opens?',
+    a: 'Because Wownote isn’t signed, and signing costs money every year. Wownote began as its author’s tool for their own notes, and is now shared for others to use. Making money from it isn’t the plan for now, so there’s no budget for signing. On Windows, choose More info, then Run anyway. On a Mac, open System\u00a0Settings\u00a0→ Privacy\u00a0&\u00a0Security and click Open\u00a0Anyway. On Windows 11 with Smart App Control turned on, Windows blocks unsigned apps outright, so Wownote can’t run there.',
+  },
+  { q: 'Do I need to know HTML?', a: 'No. Your agent writes the page. You pick what should change and say it in words.' },
+  { q: 'Do my notes leave my computer?', a: 'Only what your agent reads. Wownote keeps your notes as files on your disk, with no account and no server of its own. Your agent sends your request, and the notes it reads, to its maker, as it would outside Wownote. Locked secrets stay encrypted, so your agent can’t read them.' },
+  { q: 'Can I still write notes myself?', a: 'Yes. Markdown notes sit next to the web pages, with a live preview, search and links between notes.' },
+  { q: 'What can web page scripts in a note do?', a: 'They run inside the note, in a sandbox that keeps them away from your files and other programs. A note reaches no network unless you allow hosts in Settings. Its scripts can’t save anything, so a small app in a note starts fresh each time.' },
+  { q: 'What happens to my notes if I stop using Wownote?', a: 'Nothing. They stay plain files in your folder: Markdown, HTML and .canvas. Obsidian can open the same folder.' },
+];
+const chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+---
+<section class="faq" id="faq">
+  <div class="col">
+    <h2>Common questions</h2>
+    <div class="list">
+      {faq.map((f, i) => (
+        <details id={f.id} open={i === 0}>
+          <summary>{f.q}<i aria-hidden="true" set:html={chevron} /></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+      <a class="ask" href={DISCUSSIONS_URL} {...EXT}><b>Something missing?</b><span>Ask on GitHub</span></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // A link to a question opens it; on its own the browser only scrolls to the closed card.
+  const openTarget = (hash: string) => {
+    const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (el instanceof HTMLDetailsElement) el.open = true;
+  };
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a[href^="#"]');
+    if (a) openTarget(a.getAttribute('href')!);
+  });
+  openTarget(location.hash);
+</script>
+
+<style>
+  /* With Download's 96px above and the footer's 64px below, the 128px between sections. */
+  .faq { padding: 32px 0 64px; }
+  .col { width: min(760px, calc(100% - 48px)); margin: 0 auto; }
+  h2 { text-align: center; margin: 0 0 32px; }
+  .list { display: grid; gap: 12px; }
+  /* Below the sticky nav (60px), with room above the card. */
+  details { scroll-margin-top: 84px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: border-color .2s; }
+  details[open] { border-color: var(--line-strong); }
+  /* Rounded like its card, so the focus ring is too. */
+  summary { border-radius: 15px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 24px; font-size: 18px; font-weight: 700; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: #fff; }
+  summary i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; color: var(--fg-muted); transition: transform .2s; }
+  summary i :global(svg) { width: 20px; height: 20px; }
+  details[open] summary i { transform: rotate(180deg); color: var(--accent); }
+  details p { margin: -4px 24px 24px; max-width: 54ch; color: var(--fg-muted); font-size: 16px; }
+  .ask { display: flex; justify-content: space-between; gap: 16px; padding: 16px 24px; border: 1px dashed var(--line-strong); border-radius: 16px; text-decoration: none; color: var(--fg-muted); }
+  .ask span { color: var(--accent); font-weight: 700; }
+  .ask:hover { border-color: var(--accent); }
+  @media (max-width: 560px) {
+    summary { font-size: 17px; padding: 16px; }
+    details p { margin: -4px 16px 16px; }
+  }
+</style>

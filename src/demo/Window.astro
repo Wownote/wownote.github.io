@@ -1,0 +1,325 @@
+---
+// A drawn Wownote window, Cozy dark, at the app's own sizes. The player (player.ts) switches what it shows.
+import Icon from './Icon.astro';
+import './demo.css';
+import icon16 from '../assets/logo/wownote-icon16-dark.svg';
+
+const tree = [
+  { folder: 'Design', files: [{ id: 'checkout', name: 'Checkout form.html', icon: 'html', badges: ['HTML', 'AI'] }] },
+  { folder: 'Health', files: [{ id: 'run', name: 'Half marathon.html', icon: 'html', badges: ['HTML', 'AI'] }] },
+  { folder: 'Journal', files: [{ id: 'journal', name: '2026-12-15', icon: 'note' }] },
+  { folder: 'Money', files: [{ id: 'budget', name: 'December budget.html', icon: 'html', badges: ['HTML', 'AI'] }] },
+  { folder: 'Travel', files: [
+    { id: 'trip', name: 'Lisbon trip.html', icon: 'html', badges: ['HTML', 'AI'] },
+    { id: 'ideas', name: 'Trip ideas', icon: 'map' },
+  ] },
+  { folder: 'Work', files: [
+    { id: 'flow', name: 'Checkout flow.html', icon: 'html', badges: ['HTML', 'AI'] },
+    { id: 'release', name: 'Release flow.canvas', icon: 'board', badges: ['BOARD'] },
+    { id: 'staging', name: 'Staging server.html', icon: 'html', badges: ['HTML'] },
+  ] },
+] as const;
+
+const days = [
+  ['Day 1', 'Alfama and the castle', 'Tram 28 up, walk down at sunset'],
+  ['Day 2', 'Belém', 'Tower, monastery, pastéis by 11'],
+  ['Day 3', 'Sintra', 'Train at 9:10, Pena Palace booked'],
+  ['Day 4', 'LX Factory and the river', 'Bikes along the water'],
+  ['Day 5', 'Bairro Alto', 'Late checkout, fado at 21:00'],
+];
+const cats = [
+  ['Rent', 950, '#8aa8f6'], ['Food', 520, '#3cc985'], ['Transport', 180, '#e0a23a'],
+  ['Fun', 310, '#ff8a76'], ['Bills', 235, '#bf7af0'], ['Other', 120, '#b3a3ab'],
+] as const;
+const weeks = [20, 24, 28, 22, 30];
+const source = [
+  ['meta', '---'], ['meta', 'wn-note-type: mindmap'], ['meta', 'wn-layout: right'], ['meta', '---'],
+  ['h', '# Lisbon'], ['l1', '- Sights'], ['l2', '  - Alfama'], ['l2 belem', '  - Belém'], ['l1', '- Food'],
+  ['l2', '  - Pastéis de nata'], ['l2', '  - Time Out Market'], ['l1', '- Day trips'], ['l2', '  - Sintra'],
+];
+---
+<div class="wn" data-wn aria-hidden="true" data-nosnippet>
+  <div class="win">
+    <header class="tb">
+      <span class="ib logo"><img src={icon16.src} alt="" width="16" height="16" /></span>
+      <span class="ib on"><Icon n="sidebar" /></span>
+      <span class="ib dim"><Icon n="back" /></span>
+      <span class="ib dim"><Icon n="forward" /></span>
+      <div class="where"><Icon n="search" /><span class="mut">notes</span><Icon n="right" s={12} /><b data-where>Lisbon trip.html</b><kbd><span class="pc">Ctrl+P</span><span class="mac">⌘P</span></kbd></div>
+      <span class="ib"><Icon n="panelRight" /></span>
+      <span class="wcs"><span class="wc min"><svg viewBox="0 0 10 10"><path d="M0 5h10" /></svg></span><span class="wc max"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx=".5" /></svg></span><span class="wc close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9" /></svg></span></span>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-h"><b>notes</b><Icon n="down" s={12} /><span class="grow"></span><Icon n="add" /><Icon n="hide" /><Icon n="locate" /><Icon n="collapse" /></div>
+        <div class="seg"><span class="on"><Icon n="files" />Files</span><span><Icon n="recent" />Recent</span></div>
+        <div class="filter"><span>Filter files</span><i class="on"><Icon n="filter" /></i><i><Icon n="textSearch" /></i></div>
+        <div class="tree">
+          {tree.map((g) => (
+            <>
+              <div class="row folder" data-folder={g.folder}><Icon n="right" s={12} class="chev" /><Icon n="folder" class="fi closed" /><Icon n="folderOpen" class="fi open" /><span class="nm">{g.folder}</span></div>
+              {g.files.map((f) => (
+                <div class="row file" data-file={f.id} data-in={g.folder} data-k={f.icon}>
+                  <Icon n={f.icon} /><span class="nm">{f.name}</span>
+                  {('badges' in f ? f.badges : []).map((b: string) => <i class:list={['bdg', b === 'AI' && 'ai']}>{b}</i>)}
+                </div>
+              ))}
+            </>
+          ))}
+          <div class="row file" data-k="note"><Icon n="note" /><span class="nm">Inbox</span></div>
+          <div class="row file" data-k="note"><Icon n="note" /><span class="nm">Reading list</span></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="tabs" data-tabs></div>
+        <div class="crumb" data-kind="html">
+          <span class="dir" data-dir>Travel /</span><b data-title>Lisbon trip.html</b>
+          <span class="grow"></span>
+          <span class="tools">
+            <span class="ib" data-tool="agent"><Icon n="agent" /></span>
+            <span class="ib k-note" data-tool="pick"><Icon n="pick" /></span>
+            <span class="ib k-note" data-tool="area"><Icon n="area" /></span>
+            <i class="sep k-note"></i>
+            <span class="ib k-html"><Icon n="wide" /></span>
+            <span class="ib k-map"><Icon n="map" /></span>
+            <span class="ib" data-tool="code"><Icon n="code" /></span>
+            <span class="ib" data-tool="split"><Icon n="split" /></span>
+            <span class="ib k-note" data-tool="show"><Icon n="show" /></span>
+            <span class="ib k-board on"><Icon n="board" /></span>
+            <i class="sep"></i>
+            <span class="ib"><Icon n="more" /></span>
+          </span>
+        </div>
+
+        <div class="stage">
+          <!-- New AI note, as a tab of its own -->
+          <div class="view center" data-view="ainote">
+            <div class="card form">
+              <span class="tile"><Icon n="ai" s={16} /></span>
+              <div class="h4">New AI note</div>
+              <label>What should the note be about?</label>
+              <div class="area-in" data-prompt></div>
+              <div class="two">
+                <div><label>Format</label><div class="dd">HTML note<Icon n="down" s={12} /></div></div>
+                <div><label>Folder</label><div class="dd">Travel<Icon n="down" s={12} /></div></div>
+              </div>
+              <label>File name</label>
+              <div class="field" data-fname></div>
+              <div class="acts"><span class="split-btn"><span class="btn pri" data-create><Icon n="ai" s={13} />Create with Claude Code</span><span class="btn pri arrow"><Icon n="down" s={13} /></span></span><span class="btn">Cancel</span><span class="hint"><span class="pc">Ctrl+Enter</span><span class="mac">⌘Enter</span></span></div>
+            </div>
+          </div>
+
+          <div class="view center" data-view="waiting">
+            <div class="card">
+              <span class="tile"><Icon n="ai" s={16} /></span>
+              <div class="h4">Waiting for the agent</div>
+              <p class="mut">It is writing <code>Travel/Lisbon trip.html</code>. This tab turns into the note as soon as the file appears.</p>
+              <p class="mut q">“Five days in Lisbon for two: a day-by-day plan, a packing list and what it will cost”</p>
+              <div class="acts"><span class="btn">Show agent panel</span><span class="btn">Send again</span><span class="btn">Cancel</span></div>
+            </div>
+          </div>
+
+          <!-- Travel/Lisbon trip.html: a page with its own look -->
+          <div class="view page" data-view="trip">
+            <div class="trip">
+              <div class="cover"><i class="sun"></i><i class="hill a"></i><i class="hill b"></i><div class="ttl"><small>Trip plan</small><strong>Five days in Lisbon</strong></div></div>
+              <div class="kpis"><div><b>5</b><span>days</span></div><div><b>2</b><span>people</span></div><div><b>€1,840</b><span>all in, estimated</span></div></div>
+              <div class="cols">
+                <ol class="days">{days.map(([d, t, s], i) => <li style={`--i:${i}`}><em>{d}</em><b>{t}</b><span>{s}</span></li>)}</ol>
+                <div class="pack"><b>Packing</b><div class="meter"><i></i></div><span class="cnt">8 of 12 packed</span>
+                  <ul><li class="ok">Passports</li><li class="ok">Walking shoes</li><li class="ok">Adapter (type F)</li><li>Light jacket</li><li>Sunscreen</li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Money/December budget.html: Wownote components, then what the agent adds -->
+          <div class="view note" data-view="budget">
+            <div class="h1">December budget</div>
+            <p>Where the money went this month, and what changes if the rent goes down.</p>
+            <div class="stats">
+              <div class="stat"><span>Spent</span><b>€2,315</b><em class="bad">+€140</em></div>
+              <div class="stat"><span>Saved</span><b>€480</b><em class="good">+€60</em></div>
+              <div class="stat"><span>Rent share</span><b>41%</b><em>of spending</em></div>
+            </div>
+            <div class="added" data-add="chart">
+              <div class="h3">Spending by category</div>
+              <div class="bars">{cats.map(([n, v, c], i) => <div class="col" style={`--h:${Math.round(v / 1000 * 118)}px;--c:${c};--i:${i}`}><b>€{v}</b><i></i><span>{n}</span></div>)}</div>
+            </div>
+            <div class="added whatif" data-add="whatif">
+              <span>What if rent were</span><div class="slider"><i></i><b></b></div><strong data-rent>€950</strong>
+              <span class="res">You'd save <em data-save>€480</em> a month</span>
+            </div>
+          </div>
+
+          <!-- Health/Half marathon.html in Split: the components' tags the agent writes, and the page they draw -->
+          <div class="view split comp" data-view="run">
+            <div class="src" data-csrc></div>
+            <div class="prev cprev">
+              <div class="h1 cp" data-cp="h1">Half marathon</div>
+              <div class="stats two cp" data-cp="stats">
+                <div class="stat"><span>Race</span><b>14 Mar</b></div>
+                <div class="stat"><span>Longest</span><b>18 km</b></div>
+              </div>
+              <div class="cprog cp" data-cp="prog"><span>Weeks done</span><em>5 of 12</em><div class="pbar"><i></i></div></div>
+              <div class="cchart cp" data-cp="chart">
+                <div class="h3">Km per week</div>
+                <div class="cbars">{weeks.map((v, i) => <div style={`--h:${Math.round(v / 30 * 100)}%;--i:${i}`}><b>{v}</b><i></i><span>W{i + 1}</span></div>)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Work/Checkout flow.html: an animated diagram -->
+          <div class="view note" data-view="flow">
+            <div class="h1">Checkout flow</div>
+            <p>How one checkout request moves through the services, and where it waits.</p>
+            <svg class="arch" viewBox="0 0 600 250" role="img" aria-label="Services a checkout request passes through">
+              <defs><marker id="wn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#776a74" /></marker></defs>
+              <path id="wn-p1" class="edge" d="M110 125 H150" marker-end="url(#wn-arrow)" />
+              <path id="wn-p2" class="edge" d="M260 125 H300" marker-end="url(#wn-arrow)" />
+              <path id="wn-p3" class="edge slow" d="M410 118 C440 118 440 50 470 50" marker-end="url(#wn-arrow)" />
+              <path id="wn-p4" class="edge" d="M410 125 H470" marker-end="url(#wn-arrow)" />
+              <path id="wn-p5" class="edge" d="M410 132 C440 132 440 200 470 200" marker-end="url(#wn-arrow)" />
+              {[['Web app', 0, 104], ['API gateway', 150, 104], ['Checkout', 300, 104], ['Payments', 470, 29, 1], ['Inventory', 470, 104], ['Queue', 470, 179]].map(([t, x, y, slow]) => (
+                <g class:list={['node', slow && 'slow']} transform={`translate(${x} ${y})`}><rect width="110" height="42" rx="8" /><text x="55" y="26" text-anchor="middle">{t}</text></g>
+              ))}
+              <g class="badge" transform="translate(470 0)"><rect width="110" height="22" rx="11" /><text x="55" y="15" text-anchor="middle">p95 840 ms</text></g>
+              {[['wn-p1', 1.1], ['wn-p2', 1.1], ['wn-p3', 2.6, 1], ['wn-p4', 1.3], ['wn-p5', 1.7]].map(([id, dur, slow], i) => [0, 1].map((k) => (
+                <circle r="4" class:list={['dot', slow && 'warm']}><animateMotion dur={`${dur}s`} begin={`${(i * 0.3 + k * Number(dur) / 2).toFixed(2)}s`} repeatCount="indefinite"><mpath href={`#${id}`} /></animateMotion></circle>
+              )))}
+            </svg>
+            <div class="callout"><b>Where it waits</b>Payments answers in 840 ms at p95, and retries back off after 2 s.</div>
+          </div>
+
+          <!-- Design/Checkout form.html: a UI mockup to review -->
+          <div class="view note" data-view="checkout">
+            <div class="h1">Checkout form</div>
+            <div class="mock" data-mock="before">
+              <b class="mh">Checkout</b>
+              <label class="email" data-pickable="email">Email<span class="fld">ana@example.com</span></label>
+              <label>Card number<span class="fld">4242 4242 4242 4242</span></label>
+              <div class="two"><label>Expiry<span class="fld">08 / 28</span></label><label>CVC<span class="fld">•••</span></label></div>
+              <span class="pay" data-pickable="button">Pay €49</span>
+            </div>
+          </div>
+
+          <!-- Travel/Trip ideas.md in Split: the outline and its map -->
+          <div class="view split" data-view="ideas">
+            <div class="src">
+              {source.map(([k, t]) => <div class:list={['ln', k]}>{t}</div>)}
+              <div class="ln l2 new" data-newline></div>
+            </div>
+            <div class="mm" data-map>
+              <svg class="mm-edges" data-edges></svg>
+              <span class="mn root" data-n="root">Lisbon</span>
+              <span class="mn l1 b1" data-n="sights">Sights</span>
+              <span class="mn l1 b2" data-n="food">Food</span>
+              <span class="mn l1 b3" data-n="trips">Day trips</span>
+              <span class="mn l2 b1" data-n="alfama" data-p="sights">Alfama</span>
+              <span class="mn l2 b1" data-n="belem" data-p="sights">Belém</span>
+              <span class="mn l2 b2" data-n="nata" data-p="food">Pastéis de nata</span>
+              <span class="mn l2 b2" data-n="market" data-p="food">Time Out Market</span>
+              <span class="mn l2 b3" data-n="sintra" data-p="trips">Sintra</span>
+              <span class="mn l2 b3 new" data-n="cascais" data-p="trips">Cascais</span>
+              <span class="mm-ctl"><i>–</i><i>Fit</i><i>+</i><i><Icon n="unlocked" s={12} /></i></span>
+            </div>
+          </div>
+
+          <!-- Work/Release flow.canvas -->
+          <div class="view board" data-view="release">
+            <svg class="bd-edges" data-bedges></svg>
+            <span class="bn pill v" data-b="pr">Pull request</span>
+            <span class="bn rect" data-b="ci">CI: lint, types, tests</span>
+            <span class="bn dia" data-b="ok"><svg viewBox="0 0 116 78"><polygon points="58,2 114,39 58,76 2,39" /></svg><span>All green?</span></span>
+            <span class="bn pill g" data-b="deploy">Deploy</span>
+            <div class="bn note-card" data-b="card"><b><Icon n="html" s={12} />Checkout flow.html</b><span>How one checkout request moves through the services, and where it waits.</span><em><i class="bdg ai">AI</i>Edited today</em></div>
+            <div class="bn sticky" data-b="sticky"><b>On call this week</b><span>Ana: payments</span><span>Ben: checkout</span></div>
+            <span class="mm-ctl"><i>–</i><i>Fit</i><i>+</i><i><Icon n="unlocked" s={12} /></i><i>?</i></span>
+          </div>
+
+          <!-- Journal/2026-12-15.md in Split -->
+          <div class="view split" data-view="journal">
+            <div class="src">
+              <div class="ln h"># Tuesday, 15 December</div>
+              <div class="ln">&nbsp;</div>
+              <div class="ln l1">- [x] Pay the December rent</div>
+              <div class="ln l1">- [ ] Book the Lisbon flat</div>
+              <div class="ln">&nbsp;</div>
+              <div class="ln" data-jsrc></div>
+            </div>
+            <div class="prev">
+              <div class="h2">Tuesday, 15 December</div>
+              <div class="chk on"><i><Icon n="done" s={10} /></i>Pay the December rent</div>
+              <div class="chk"><i></i>Book the Lisbon flat</div>
+              <p data-jprev></p>
+            </div>
+          </div>
+
+          <!-- Work/Staging server.html with secrets -->
+          <div class="view note" data-view="staging">
+            <div class="h1">Staging server</div>
+            <p>Log in as <code>deploy</code>, then restart the queue worker.</p>
+            <div class="secrets">
+              <span class="secret" data-secret><Icon n="locked" class="lk" /><b>Prod database</b><span class="val" data-sval>••••••••</span><span class="ib" data-scopy><Icon n="copy" /></span><span class="ib" data-seye><Icon n="show" /></span></span>
+              <span class="secret"><Icon n="locked" class="lk" /><b>Root password</b><span class="mut">not set</span><span class="ib"><Icon n="edit" /></span></span>
+            </div>
+            <p class="mut small" data-shint>Hides in 30 seconds, or when you click elsewhere.</p>
+            <pre class="sfile" data-sfile>&lt;wn-secret label="Prod database"
+  encrypted="wn1:7f3a9c21:Qm9yZWFsaXNfc2VhbGVk…"&gt;</pre>
+          </div>
+
+          <!-- Picking: outlines, numbers and the tray -->
+          <div class="picks" data-picks></div>
+          <div class="tray" data-tray>
+            <div class="tray-row"><Icon n="grip" class="mut" /><span class="tray-hint" data-trayhint>Click a part of the note</span><span class="chips" data-chips></span><Icon n="keyboard" class="mut" /></div>
+            <div class="tray-msg"><div class="field" data-traymsg></div><span class="send" data-send><Icon n="send" /></span></div>
+            <div class="tray-foot"><span class="btn sm"><Icon n="bookmark" s={12} />Save message</span></div>
+          </div>
+        </div>
+
+        <div class="agent" data-agent>
+          <div class="ag-h"><b data-agname>Claude Code</b><span class="mut" data-agpath>Travel/Lisbon trip.html</span><i class="run">running</i><span class="grow"></span><Icon n="sessions" /><Icon n="restart" /><Icon n="add" /><Icon n="raise" /><Icon n="expand" /><Icon n="down" /></div>
+          <div class="term" data-term></div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="sb">
+      <span><i class="dot ok"></i>Live</span><span>12 items</span>
+      <span class="git" data-git><span class="gi"><Icon n="git" s={13} /><i class="dot warn"></i></span>main</span>
+      <span class="tip" data-gittip>Commit 2 changes on main</span>
+      <span class="grow"></span>
+      <span class="agents" data-agents><span class="gi"><Icon n="agent" s={13} /><i class="dot ok"></i></span><span data-agcount>1 agent</span></span>
+      <span><Icon n="spelling" s={13} />EN</span><span><Icon n="dark" s={13} /></span>
+    </footer>
+
+    <div class="scrim" data-scrim>
+      <div class="dlg" data-dlg="commit">
+        <div class="dlg-h"><Icon n="git" s={15} /><b>Commit changes</b><span class="grow"></span><Icon n="close" /></div>
+        <div class="dlg-b">
+          <p class="sub">2 changes on <b>main</b></p>
+          <div class="list"><div><span>Journal/2026-12-15.md</span><em>Changed</em></div><div><span>Travel/Lisbon trip.html</span><em>New</em></div></div>
+          <label>Message</label>
+          <div class="field focus">Update 2026-12-15.md and Lisbon trip.html</div>
+          <p class="hint">What changed, in a line; it stays in the history.</p>
+        </div>
+        <div class="dlg-f"><span class="btn">Cancel</span><span class="btn" data-push>Commit and push</span><span class="btn pri">Commit</span></div>
+      </div>
+      <div class="dlg" data-dlg="unlock">
+        <div class="dlg-h"><Icon n="locked" s={15} /><b>Unlock secrets</b><span class="grow"></span><Icon n="close" /></div>
+        <div class="dlg-b">
+          <p>While it's locked, nothing on this computer can read your secrets, the agent included.</p>
+          <label>Passphrase</label>
+          <div class="field focus" data-pass></div>
+        </div>
+        <div class="dlg-f"><span class="btn">Cancel</span><span class="btn pri" data-unlock>Unlock</span></div>
+      </div>
+    </div>
+
+    <div class="toast" data-toast><div><b data-toastt></b><span data-toasts></span></div><Icon n="close" /></div>
+    <div class="keys" data-keys></div>
+    <svg class="cursor" data-cursor width="20" height="20" viewBox="0 0 20 20"><path d="M3 2 L3 16 L7 12.5 L9.6 18 L12 17 L9.5 11.5 L15 11.5 Z" fill="#fff" stroke="#1f1a22" stroke-width="1.3" stroke-linejoin="round" /></svg>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+---
+import Ribbon from './Ribbon.astro';
+import { PLATFORMS } from '../data/platforms';
+---
+<section class="hero" id="top">
+  <div class="wrap">
+    <h1>A browser for the notes<br class="wide" /> your AI&nbsp;agent writes</h1>
+    <p class="sub">AI agents build web pages in seconds, with charts, animations, even small apps. But most notes apps are made for plain text, and browsers aren’t made for notes. Wownote solves both problems: it’s a notes app that shows web pages, with your AI agent beside them to change any part you pick.</p>
+    <div class="ctas">
+      <a class="btn pri" href="#download" data-dl>
+        {PLATFORMS.map((p) => <span class="os-only" data-for={p.id}>Download for {p.name}</span>)}
+        <span class="os-only" data-for="other">Download Wownote</span>
+      </a>
+      <a class="btn line" href="#tour">See how it works</a>
+    </div>
+  </div>
+  <Ribbon />
+</section>
+
+<style>
+  .hero { padding: 96px 0 32px; }
+  h1 { font-size: clamp(38px, 5vw, 70px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; margin: 24px 0 24px; max-width: 1200px; text-wrap: balance;
+    background: linear-gradient(180deg, #fff 35%, #c9b5be); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: 20px; line-height: 1.5; color: var(--fg-muted); max-width: 700px; margin: 0 0 32px; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .os-only { display: none; }
+  :global(html[data-os='windows']) .os-only[data-for='windows'],
+  :global(html[data-os='mac']) .os-only[data-for='mac'],
+  :global(html[data-os='linux']) .os-only[data-for='linux'],
+  :global(html[data-os='other']) .os-only[data-for='other'],
+  :global(html:not([data-os])) .os-only[data-for='other'] { display: inline; }
+  /* Below this width the forced break would leave short lines; balancing picks the breaks there. */
+  @media (max-width: 640px) { h1 br.wide { display: none; } }
+  @media (max-width: 560px) { .ctas .btn { flex: 1 1 100%; justify-content: center; } }
+</style>
