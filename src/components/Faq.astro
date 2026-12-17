@@ -5,16 +5,17 @@ import { DISCUSSIONS_URL, EXT } from '../data/site';
 const agents = `${ADAPTERS.slice(0, -1).join(', ')} and ${ADAPTERS.at(-1)}`;
 const faq = [
   { q: 'Which AI agents work with Wownote?', a: `${ADAPTERS.length} of them: ${agents}. Each is a separate program from its maker, with its own account. Wownote finds the ones installed on your computer.` },
+  { q: 'Can I use Wownote with my Obsidian vault?', a: 'Yes. Wownote keeps notes as plain Markdown, HTML and .canvas files, so it works on the same folder as Obsidian, and boards open in both apps. [[wiki-links]] and attachments work as they do in Obsidian.' },
   { q: 'Is Wownote free?', a: 'Yes. Your AI agent is a separate program, and costs what its maker charges, as it would outside Wownote.' },
-  { q: 'Which systems does it run on?', a: 'Windows, macOS and Linux. The download button offers the file for the computer you’re on, and the download section lists every file.' },
+  { q: 'Does Wownote run on Windows, macOS and Linux?', a: 'Yes, on all three. The download button offers the file for the computer you’re on, and the download section lists every file.' },
   {
     id: 'unsigned',
     q: 'Why does my computer warn me before Wownote opens?',
     a: 'Because Wownote isn’t signed, and signing costs money every year. Wownote began as its author’s tool for their own notes, and is now shared for others to use. Making money from it isn’t the plan for now, so there’s no budget for signing. On Windows, choose More info, then Run anyway. On a Mac, open System\u00a0Settings\u00a0→ Privacy\u00a0&\u00a0Security and click Open\u00a0Anyway. On Windows 11 with Smart App Control turned on, Windows blocks unsigned apps outright, so Wownote can’t run there.',
   },
   { q: 'Do I need to know HTML?', a: 'No. Your agent writes the page. You pick what should change and say it in words.' },
-  { q: 'Do my notes leave my computer?', a: 'Only what your agent reads. Wownote keeps your notes as files on your disk, with no account and no server of its own. Your agent sends your request, and the notes it reads, to its maker, as it would outside Wownote. Locked secrets stay encrypted, so your agent can’t read them.' },
-  { q: 'Can I still write notes myself?', a: 'Yes. Markdown notes sit next to the web pages, with a live preview, search and links between notes.' },
+  { q: 'Are my notes stored locally?', a: 'Yes, as files on your disk, with no account and no server of Wownote’s own. Your agent sends your request, and the notes it reads, to its maker, as it would outside Wownote. Locked secrets stay encrypted, so your agent can’t read them.' },
+  { q: 'Can I write Markdown notes too?', a: 'Yes. Markdown notes sit next to the web pages, with a live preview, search and links between notes.' },
   { q: 'What can web page scripts in a note do?', a: 'They run inside the note, in a sandbox that keeps them away from your files and other programs. A note reaches no network unless you allow hosts in Settings. Its scripts can’t save anything, so a small app in a note starts fresh each time.' },
   { q: 'What happens to my notes if I stop using Wownote?', a: 'Nothing. They stay plain files in your folder: Markdown, HTML and .canvas. Obsidian can open the same folder.' },
 ];

@@ -83,7 +83,6 @@ const steps = [
   new ResizeObserver(() => {
     const k = Math.min(1, fit.parentElement!.clientWidth / 880);
     root.style.transform = `scale(${k})`;
-    fit.style.height = `${600 * k}px`;
   }).observe(fit.parentElement!);
 
   let inView = false;
@@ -109,8 +108,9 @@ const steps = [
 </script>
 
 <style>
-  /* With the hero's 32px below the strip, the 128px between sections. */
-  .story { padding: 96px 0 0; }
+  /* With the hero's 32px below the strip, the 128px between sections. Clipped sideways: until the script scales it, the
+     880px window would make a phone lay out the whole page wider, then shift everything back. */
+  .story { padding: 96px 0 0; overflow-x: clip; }
   /* Text on the page's left edge (.wrap's); the right edge is a 1360px band's, so the window gets the extra width. */
   .wide { margin: 0 max(24px, calc((100% - 1360px) / 2)) 0 max(24px, calc((100% - 1200px) / 2)); }
   .grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 48px; }
@@ -124,7 +124,7 @@ const steps = [
   .names { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
   .names li { font-size: 12px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-muted); background: var(--surface); }
   .stick { position: sticky; top: max(76px, calc(50vh - 318px)); align-self: start; display: flex; flex-direction: column; align-items: center; }
-  .fit { width: 100%; max-width: 880px; position: relative; }
+  .fit { width: 100%; max-width: 880px; aspect-ratio: 880 / 600; position: relative; }
   .fit :global(.wn) { transform-origin: top left; position: absolute; left: 0; top: 0; }
   .scenes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 16px; }
   .scenes a { font-size: 14px; text-decoration: none; color: var(--fg-muted); padding: 4px 12px; border-radius: 999px; border: 1px solid transparent; transition: color .2s, border-color .2s, background .2s; }
