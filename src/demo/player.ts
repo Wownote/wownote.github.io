@@ -1,5 +1,6 @@
 // Plays the scenes in the drawn Wownote window: one scene per step of the story, looped while its step is in view.
 import { ICONS, type IconName } from './icons';
+import { mountSolar } from './solar';
 
 const W = 880;
 const icon = (n: IconName, s = 14) =>
@@ -7,16 +8,17 @@ const icon = (n: IconName, s = 14) =>
 
 class Stopped extends Error {}
 type Tab = { id: string; name: string; icon: IconName; live?: boolean };
-type Doc = { file?: string; folder?: string; dir: string; title: string; kind: 'html' | 'md' | 'map' | 'board' | 'form'; view: string };
+type Doc = { file?: string; folder?: string; dir: string; title: string; kind: 'html' | 'md' | 'map' | 'board' | 'form' | 'graph'; view: string };
 
 const DOCS: Record<string, Doc> = {
   budget: { file: 'budget', folder: 'Money', dir: 'Money /', title: 'December budget.html', kind: 'html', view: 'budget' },
+  graph: { dir: '', title: 'Graph view', kind: 'graph', view: 'graph' },
   ainote: { dir: '', title: 'New AI note', kind: 'form', view: 'ainote' },
   waiting: { dir: '', title: 'New AI note', kind: 'form', view: 'waiting' },
-  trip: { file: 'trip', folder: 'Travel', dir: 'Travel /', title: 'Lisbon trip.html', kind: 'html', view: 'trip' },
+  solar: { file: 'solar', folder: 'Space', dir: 'Space /', title: 'Solar system.html', kind: 'html', view: 'solar' },
   flow: { file: 'flow', folder: 'Work', dir: 'Work /', title: 'Checkout flow.html', kind: 'html', view: 'flow' },
   checkout: { file: 'checkout', folder: 'Design', dir: 'Design /', title: 'Checkout form.html', kind: 'html', view: 'checkout' },
-  ideas: { file: 'ideas', folder: 'Travel', dir: 'Travel /', title: 'Trip ideas', kind: 'map', view: 'ideas' },
+  ideas: { file: 'ideas', folder: 'Space', dir: 'Space /', title: 'Space map', kind: 'map', view: 'ideas' },
   release: { file: 'release', folder: 'Work', dir: 'Work /', title: 'Release flow.canvas', kind: 'board', view: 'release' },
   journal: { file: 'journal', folder: 'Journal', dir: 'Journal /', title: '2026-12-15', kind: 'md', view: 'journal' },
   run: { file: 'run', folder: 'Health', dir: 'Health /', title: 'Half marathon.html', kind: 'html', view: 'run' },
@@ -24,10 +26,11 @@ const DOCS: Record<string, Doc> = {
 };
 const TABS: Record<string, Tab> = {
   budget: { id: 'budget', name: 'December budget.html', icon: 'html' },
-  trip: { id: 'trip', name: 'Lisbon trip.html', icon: 'html' },
+  graph: { id: 'graph', name: 'Graph view', icon: 'graph' },
+  solar: { id: 'solar', name: 'Solar system.html', icon: 'html' },
   flow: { id: 'flow', name: 'Checkout flow.html', icon: 'html' },
   checkout: { id: 'checkout', name: 'Checkout form.html', icon: 'html' },
-  ideas: { id: 'ideas', name: 'Trip ideas', icon: 'map' },
+  ideas: { id: 'ideas', name: 'Space map', icon: 'map' },
   release: { id: 'release', name: 'Release flow.canvas', icon: 'board' },
   journal: { id: 'journal', name: '2026-12-15', icon: 'note' },
   run: { id: 'run', name: 'Half marathon.html', icon: 'html' },
@@ -55,7 +58,7 @@ const hl = (s: string) =>
   esc(s).replace(/(&lt;\/?[\w-]+)|([\w-]+)(?==)|("[^"]*")|(&gt;)/g, (m, tag, attr, val, gt) =>
     tag || gt ? `<span class="t">${m}</span>` : attr ? `<span class="a">${m}</span>` : val ? `<span class="v">${m}</span>` : m);
 
-const PROMPT = 'Five days in Lisbon for two: a day-by-day plan, a packing list and what it will cost';
+const PROMPT = 'Show me the solar system, with the planets moving and a few facts on each';
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44);
 
 export function mountDemo(root: HTMLElement) {
@@ -66,6 +69,7 @@ export function mountDemo(root: HTMLElement) {
   const cursor = q('[data-cursor]') as unknown as SVGElement;
   const term = q('[data-term]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  mountSolar(q('[data-view="solar"]'), reduced);
 
   // Positions in the window's own 880 px space, whatever its drawn scale.
   const rectIn = (el: Element, box: Element = win) => {
@@ -185,6 +189,10 @@ export function mountDemo(root: HTMLElement) {
   };
 
   // ---- picking ----
+  const trayAgent = (name: string) => {
+    q('[data-traymsg]').dataset.ph = `Ask or tell ${name}`;
+    for (const i of qa('[data-traymenu] span')) i.classList.toggle('on', i.textContent === name);
+  };
   function pickBox(el: Element | null, cls: string, extra = '') {
     const b = document.createElement('div');
     b.className = `pk ${cls}`;
@@ -205,8 +213,8 @@ export function mountDemo(root: HTMLElement) {
 
   // ---- mind map ----
   const MAP_TOP: Record<string, [number, number]> = {
-    alfama: [104, 104], belem: [138, 138], nata: [188, 188], market: [222, 222], sintra: [272, 272], cascais: [306, 306],
-    sights: [121, 121], food: [205, 205], trips: [272, 289], root: [199, 205],
+    earth: [104, 104], mars: [138, 138], jupiter: [188, 188], saturn: [222, 222], comets: [272, 272], asteroids: [306, 306],
+    rocky: [121, 121], giants: [205, 205], small: [272, 289], root: [199, 205],
   };
   function layoutMap(grown: boolean) {
     for (const n of qa('[data-n]')) {
@@ -274,6 +282,10 @@ export function mountDemo(root: HTMLElement) {
     q('[data-chips]').innerHTML = '';
     q('[data-traymsg]').textContent = '';
     q('[data-picks]').innerHTML = '';
+    trayAgent('Claude Code');
+    q('[data-traymenu]').classList.remove('on');
+    for (const n of qa('.gn')) n.classList.remove('sel', 'hov');
+    q('[data-gnew]').classList.remove('on');
     for (const t of ['pick', 'area', 'agent']) tool(t, false);
     agent(false);
     q('[data-agent]').classList.remove('mini');
@@ -288,8 +300,8 @@ export function mountDemo(root: HTMLElement) {
     q('[data-prompt]').textContent = '';
     q('[data-fname]').textContent = '';
     q('[data-fname]').classList.remove('hl', 'focus');
-    q('[data-file="trip"]').removeAttribute('data-hide');
-    q('[data-file="trip"]').classList.remove('fresh');
+    q('[data-file="solar"]').removeAttribute('data-hide');
+    q('[data-file="solar"]').classList.remove('fresh');
     // budget
     for (const a of qa('[data-add]')) a.classList.remove('on');
     q('.slider').style.removeProperty('--v');
@@ -300,11 +312,11 @@ export function mountDemo(root: HTMLElement) {
     // map
     q('[data-newline]').textContent = '';
     q('[data-newline]').classList.remove('on');
-    q('[data-n="cascais"]').classList.remove('on');
-    q('[data-n="belem"]').textContent = 'Belém';
-    q('[data-n="belem"]').classList.remove('edit');
-    q('.src .belem').textContent = '  - Belém';
-    q('.src .belem').classList.remove('flash');
+    q('[data-n="asteroids"]').classList.remove('on');
+    q('[data-n="mars"]').textContent = 'Mars';
+    q('[data-n="mars"]').classList.remove('edit');
+    q('.src .mars').textContent = '  - Mars';
+    q('.src .mars').classList.remove('flash');
     // components
     q('[data-csrc]').innerHTML = '';
     for (const c of qa('[data-cp]')) c.classList.remove('on');
@@ -323,15 +335,15 @@ export function mountDemo(root: HTMLElement) {
   // ---- the scenes ----
   const scenes: Record<string, (k: Kit) => Promise<void>> = {
     async html(k) {
-      q('[data-file="trip"]').setAttribute('data-hide', '');
+      q('[data-file="solar"]').setAttribute('data-hide', '');
       setTabs([TABS.budget], 'budget');
       show('budget');
-      openFolder('Travel', false);
+      openFolder('Space', false);
       await k.wait(900);
       await k.keys(['Ctrl', 'Shift', 'N']);
       setTabs([TABS.budget, { id: 'ai', name: 'New AI note', icon: 'ai' }], 'ai');
       show('ainote');
-      openFolder('Travel', false);
+      openFolder('Space', false);
       const prompt = q('[data-prompt]'), fname = q('[data-fname]');
       await k.move(prompt, 0.2, 0.3);
       await k.type(prompt, PROMPT, 24, (s) => { fname.textContent = `${slug(s)}.html`; });
@@ -341,34 +353,34 @@ export function mountDemo(root: HTMLElement) {
       await k.wait(350);
       fname.classList.remove('hl');
       fname.textContent = '';
-      await k.type(fname, 'Lisbon trip.html', 45);
+      await k.type(fname, 'Solar system.html', 45);
       await k.wait(300);
       await k.click(q('[data-create]'));
       setTabs([TABS.budget, { id: 'ai', name: 'New AI note', icon: 'ai', live: true }], 'ai');
       show('waiting');
-      openFolder('Travel', false);
+      openFolder('Space', false);
       agent(true, 'Claude Code', 'No note open');
       await k.moveTo(760, 560, 500);
       line(`<span class="d">&gt; ${PROMPT}</span>`);
       line('');
       await k.wait(900);
-      line('<span class="o">●</span> <span class="b">Write</span>(Travel/Lisbon trip.html)');
+      line('<span class="o">●</span> <span class="b">Write</span>(Space/Solar system.html)');
       await k.wait(800);
-      line('<span class="d">  ⎿  Wrote 164 lines</span>');
-      q('[data-file="trip"]').removeAttribute('data-hide');
-      setTabs([TABS.budget, { ...TABS.trip, live: true }], 'trip');
-      show('trip', true);
-      openFolder('Travel');
-      q('[data-file="trip"]').classList.add('fresh');
-      q('[data-agpath]').textContent = 'Travel/Lisbon trip.html';
+      line('<span class="d">  ⎿  Wrote 212 lines</span>');
+      q('[data-file="solar"]').removeAttribute('data-hide');
+      setTabs([TABS.budget, { ...TABS.solar, live: true }], 'solar');
+      show('solar', true);
+      openFolder('Space');
+      q('[data-file="solar"]').classList.add('fresh');
+      q('[data-agpath]').textContent = 'Space/Solar system.html';
       line('');
       await k.wait(1100);
       line('<span class="o">●</span> <span class="b">wownote - take_screenshot</span> (MCP)');
       await k.wait(700);
-      line('<span class="d">  ⎿  Travel/Lisbon trip.html, as Wownote shows it</span>');
+      line('<span class="d">  ⎿  Space/Solar system.html, as Wownote shows it</span>');
       line('');
       await k.wait(700);
-      line('<span class="o">●</span> The plan is ready: five days, a packing list and a cost estimate.');
+      line('<span class="o">●</span> The page is ready: eight planets in motion, with facts on each.');
       await k.wait(2600);
     },
 
@@ -405,7 +417,7 @@ export function mountDemo(root: HTMLElement) {
     },
 
     async components(k) {
-      setTabs([TABS.trip, TABS.run], 'run');
+      setTabs([TABS.solar, TABS.run], 'run');
       show('run');
       tool('show', false);
       tool('split', true);
@@ -460,6 +472,13 @@ export function mountDemo(root: HTMLElement) {
       box.innerHTML = '<span class="no">2</span>';
       chip(2, `Area ${Math.round(w)} × ${Math.round(h)}`);
       await k.wait(500);
+      await k.click(q('[data-trayagent]'));
+      q('[data-traymenu]').classList.add('on');
+      await k.wait(500);
+      await k.click(q('[data-trayopen]'), 0.3);
+      trayAgent('OpenCode');
+      q('[data-traymenu]').classList.remove('on');
+      await k.wait(400);
       const msg = q('[data-traymsg]');
       await k.click(msg, 0.3);
       await k.type(msg, '1: make this the main button. 2: we know the email already, drop this field', 22);
@@ -493,21 +512,21 @@ export function mountDemo(root: HTMLElement) {
       const nl = q('[data-newline]');
       await k.click(q('.src .ln:nth-last-child(2)'), 0.62, 0.5);
       nl.classList.add('on');
-      await k.type(nl, '  - Cascais', 70);
-      q('[data-n="cascais"]').classList.add('on');
+      await k.type(nl, '  - Asteroids', 70);
+      q('[data-n="asteroids"]').classList.add('on');
       layoutMap(true);
       follow(drawMap, 700);
       await k.wait(1400);
-      const belem = q('[data-n="belem"]');
-      await k.move(belem, 0.5, 0.6);
+      const mars = q('[data-n="mars"]');
+      await k.move(mars, 0.5, 0.6);
       await k.press(); await k.press();
-      belem.classList.add('edit');
-      belem.textContent = '';
-      await k.type(belem, 'Belém tower', 70, () => drawMap());
+      mars.classList.add('edit');
+      mars.textContent = '';
+      await k.type(mars, 'Mars, the red one', 70, () => drawMap());
       await k.wait(300);
-      belem.classList.remove('edit');
-      q('.src .belem').textContent = '  - Belém tower';
-      q('.src .belem').classList.add('flash');
+      mars.classList.remove('edit');
+      q('.src .mars').textContent = '  - Mars, the red one';
+      q('.src .mars').classList.add('flash');
       drawMap();
       await k.wait(3000);
     },
@@ -544,13 +563,66 @@ export function mountDemo(root: HTMLElement) {
       await k.wait(3000);
     },
 
+    async graph(k) {
+      setTabs([TABS.solar], 'solar');
+      show('solar');
+      await k.wait(900);
+      await k.click(q('[data-graphbtn]'));
+      setTabs([TABS.solar, TABS.graph], 'graph');
+      show('graph', true);
+      await k.wait(1700);
+      await k.click(q('[data-tool="pick"]'));
+      tool('pick', true);
+      q('[data-tray]').classList.add('on');
+      const node = async (id: string, label: string) => {
+        const n = q(`[data-g="${id}"]`);
+        await k.move(n.querySelector('.dot')!, 0.5, 0.5);
+        n.classList.add('hov');
+        await k.wait(350);
+        await k.press();
+        n.classList.remove('hov');
+        n.classList.add('sel');
+        q('[data-tray]').classList.add('open');
+        q('[data-chips]').innerHTML = '';
+        chip(1, label);
+      };
+      await node('solar', 'Node “Solar system.html”');
+      await k.wait(300);
+      void k.keys(['Ctrl']);
+      await node('sky', '2 nodes');
+      await k.wait(500);
+      const msg = q('[data-traymsg]');
+      await k.click(msg, 0.3);
+      await k.type(msg, 'These two belong together: link each to the other', 24);
+      await k.wait(300);
+      await k.click(q('[data-send]'));
+      q('[data-tray]').classList.remove('on', 'open');
+      for (const n of qa('.gn')) n.classList.remove('sel');
+      tool('pick', false);
+      agent(true, 'Claude Code', 'notes');
+      await k.moveTo(760, 560, 300);
+      line('<span class="d">&gt; These two belong together: link each to the other</span>');
+      line('<span class="d">  2 nodes: Solar system.html, Night sky log</span>');
+      line('');
+      await k.wait(1000);
+      line('<span class="o">●</span> <span class="b">Edit</span>(Space/Night sky log.md)');
+      await k.wait(700);
+      line('<span class="o">●</span> <span class="b">Edit</span>(Space/Solar system.html)');
+      await k.wait(500);
+      q('[data-gnew]').classList.add('on');
+      await k.wait(1100);
+      line('');
+      line('<span class="o">●</span> Done. Each note now links to the other.');
+      await k.wait(3000);
+    },
+
     async git(k) {
-      setTabs([TABS.trip, TABS.journal], 'journal');
+      setTabs([TABS.solar, TABS.journal], 'journal');
       show('journal');
       await k.wait(700);
       const src = q('[data-jsrc]'), prev = q('[data-jprev]');
       await k.click(src, 0.05);
-      await k.type(src, 'Flights booked for 12 March.', 34, (s) => {
+      await k.type(src, 'Clear sky forecast for Saturday.', 34, (s) => {
         prev.textContent = s;
         q('[data-git]').classList.add('dirty');
       });

@@ -2,6 +2,7 @@
 // The tour: text steps scroll on the left, one Wownote window stays in view on the right and plays each step.
 import Window from '../demo/Window.astro';
 import { ADAPTERS } from '../data/agents';
+import { MARKS } from '../data/agent-marks';
 
 // Step text may hold <b> for the one phrase a scanning reader should catch.
 const steps = [
@@ -19,7 +20,7 @@ const steps = [
   {
     id: 'components', label: 'Components', kicker: 'Components',
     title: 'Built-in components save your agent tokens',
-    text: 'Wownote comes with <b>21 components</b>, such as charts, timelines, tabs and quizzes, and teaches your agent how to use them. The agent writes one short tag instead of the code behind a chart, so a page takes <b>fewer tokens</b> and matches your Wownote theme.',
+    text: 'Wownote comes with <b>22 components</b>, such as charts, timelines, tabs and quizzes, and teaches your agent how to use them. The agent writes one short tag instead of the code behind a chart, so a page takes <b>fewer tokens</b> and matches your Wownote theme.',
   },
   {
     id: 'pick', label: 'Pick and send', kicker: 'Pick and send',
@@ -35,6 +36,11 @@ const steps = [
     id: 'board', label: 'Boards', kicker: 'Boards', fresh: true,
     title: 'Lay out your ideas on a board',
     text: 'Put cards, flowchart shapes and whole notes on one canvas, and connect them with arrows, so a whole process fits on one screen. Boards are <b>.canvas files</b>, which Obsidian opens too.',
+  },
+  {
+    id: 'graph', label: 'Graph view', kicker: 'Graph view', fresh: true,
+    title: 'See how your notes connect',
+    text: 'Graph view draws <b>every note and every link</b> between them, and follows your files as they change. Pick a few notes there and send them to your agent with a message.',
   },
   {
     id: 'git', label: 'Git', kicker: 'Git',
@@ -57,7 +63,21 @@ const steps = [
           <span class="kicker">{s.kicker}{s.fresh && <em>New</em>}</span>
           <h3>{s.title}</h3>
           <p set:html={s.text} />
-          {s.agents && <ul class="names">{ADAPTERS.map((a) => <li>{a}</li>)}</ul>}
+          {s.agents && (
+            <ul class="names">
+              {ADAPTERS.map((a) => {
+                const m = MARKS[a];
+                return (
+                  <li>
+                    {'img' in m
+                      ? <img class="mark pic" src={m.img.src} width="20" height="20" alt="" loading="lazy" />
+                      : <svg class="mark" viewBox={m.box} fill="currentColor" fill-rule="evenodd" aria-hidden="true" set:html={m.svg} />}
+                    {a}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </article>
       ))}
     </div>
@@ -122,7 +142,9 @@ const steps = [
   .step p { font-size: 18px; color: var(--fg-muted); margin: 0; }
   .step p :global(b) { color: var(--fg); font-weight: 700; }
   .names { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 24px 0 0; }
-  .names li { font-size: 12px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-muted); background: var(--surface); }
+  .names li { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px 4px 4px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-muted); background: var(--surface); }
+  .names .mark { flex: none; width: 20px; height: 20px; padding: 3px; color: var(--fg); }
+  .names .mark.pic { padding: 1px; border-radius: 50%; }
   .stick { position: sticky; top: max(76px, calc(50vh - 318px)); align-self: start; display: flex; flex-direction: column; align-items: center; }
   .fit { width: 100%; max-width: 880px; aspect-ratio: 880 / 600; position: relative; }
   .fit :global(.wn) { transform-origin: top left; position: absolute; left: 0; top: 0; }

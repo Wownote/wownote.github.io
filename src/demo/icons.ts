@@ -1,5 +1,6 @@
 // Lucide icons (lucide.dev, ISC license) that the app uses, as SVG inner markup.
 export const ICONS = {
+ "graph": "<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>",
  "sidebar": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>",
  "back": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>",
  "forward": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",

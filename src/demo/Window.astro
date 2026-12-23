@@ -9,9 +9,10 @@ const tree = [
   { folder: 'Health', files: [{ id: 'run', name: 'Half marathon.html', icon: 'html', badges: ['HTML', 'AI'] }] },
   { folder: 'Journal', files: [{ id: 'journal', name: '2026-12-15', icon: 'note' }] },
   { folder: 'Money', files: [{ id: 'budget', name: 'December budget.html', icon: 'html', badges: ['HTML', 'AI'] }] },
-  { folder: 'Travel', files: [
-    { id: 'trip', name: 'Lisbon trip.html', icon: 'html', badges: ['HTML', 'AI'] },
-    { id: 'ideas', name: 'Trip ideas', icon: 'map' },
+  { folder: 'Space', files: [
+    { id: 'sky', name: 'Night sky log', icon: 'note' },
+    { id: 'solar', name: 'Solar system.html', icon: 'html', badges: ['HTML', 'AI'] },
+    { id: 'ideas', name: 'Space map', icon: 'map' },
   ] },
   { folder: 'Work', files: [
     { id: 'flow', name: 'Checkout flow.html', icon: 'html', badges: ['HTML', 'AI'] },
@@ -20,13 +21,21 @@ const tree = [
   ] },
 ] as const;
 
-const days = [
-  ['Day 1', 'Alfama and the castle', 'Tram 28 up, walk down at sunset'],
-  ['Day 2', 'Belém', 'Tower, monastery, pastéis by 11'],
-  ['Day 3', 'Sintra', 'Train at 9:10, Pena Palace booked'],
-  ['Day 4', 'LX Factory and the river', 'Bikes along the water'],
-  ['Day 5', 'Bairro Alto', 'Late checkout, fado at 21:00'],
-];
+// Graph view: the folder's notes, tinted by top folder, and the links between them.
+const gnodes = [
+  ['solar', 'Solar system.html', '#60a5fa', 428, 88, 8], ['sky', 'Night sky log', '#60a5fa', 300, 52, 6],
+  ['ideas', 'Space map', '#60a5fa', 356, 146, 7], ['reading', 'Reading list', '#b3a3ab', 236, 182, 6],
+  ['inbox', 'Inbox', '#b3a3ab', 150, 126, 7], ['journal', '2026-12-15', '#ff8a76', 196, 58, 6],
+  ['budget', 'December budget.html', '#4ade80', 96, 30, 6], ['run', 'Half marathon.html', '#e0a23a', 84, 199, 5],
+  ['flow', 'Checkout flow.html', '#fb923c', 486, 188, 6], ['release', 'Release flow.canvas', '#fb923c', 566, 134, 7],
+  ['staging', 'Staging server.html', '#fb923c', 584, 222, 5], ['checkout', 'Checkout form.html', '#bf7af0', 388, 232, 6],
+] as const;
+const glinks = [
+  ['ideas', 'solar'], ['ideas', 'sky'], ['reading', 'ideas'], ['inbox', 'reading'], ['inbox', 'journal'], ['journal', 'sky'],
+  ['journal', 'budget'], ['inbox', 'run'], ['flow', 'release'], ['release', 'staging'], ['checkout', 'flow'], ['reading', 'checkout'],
+] as const;
+const gat = (id: string) => gnodes.find((n) => n[0] === id)!;
+
 const cats = [
   ['Rent', 950, '#8aa8f6'], ['Food', 520, '#3cc985'], ['Transport', 180, '#e0a23a'],
   ['Fun', 310, '#ff8a76'], ['Bills', 235, '#bf7af0'], ['Other', 120, '#b3a3ab'],
@@ -34,8 +43,8 @@ const cats = [
 const weeks = [20, 24, 28, 22, 30];
 const source = [
   ['meta', '---'], ['meta', 'wn-note-type: mindmap'], ['meta', 'wn-layout: right'], ['meta', '---'],
-  ['h', '# Lisbon'], ['l1', '- Sights'], ['l2', '  - Alfama'], ['l2 belem', '  - Belém'], ['l1', '- Food'],
-  ['l2', '  - Pastéis de nata'], ['l2', '  - Time Out Market'], ['l1', '- Day trips'], ['l2', '  - Sintra'],
+  ['h', '# Solar system'], ['l1', '- Rocky planets'], ['l2', '  - Earth'], ['l2 mars', '  - Mars'], ['l1', '- Giants'],
+  ['l2', '  - Jupiter'], ['l2', '  - Saturn'], ['l1', '- Small bodies'], ['l2', '  - Comets'],
 ];
 ---
 <div class="wn" data-wn aria-hidden="true" data-nosnippet>
@@ -45,14 +54,14 @@ const source = [
       <span class="ib on"><Icon n="sidebar" /></span>
       <span class="ib dim"><Icon n="back" /></span>
       <span class="ib dim"><Icon n="forward" /></span>
-      <div class="where"><Icon n="search" /><span class="mut">notes</span><Icon n="right" s={12} /><b data-where>Lisbon trip.html</b><kbd><span class="pc">Ctrl+P</span><span class="mac">⌘P</span></kbd></div>
+      <div class="where"><Icon n="search" /><span class="mut">notes</span><Icon n="right" s={12} /><b data-where>Solar system.html</b><kbd><span class="pc">Ctrl+P</span><span class="mac">⌘P</span></kbd></div>
       <span class="ib"><Icon n="panelRight" /></span>
       <span class="wcs"><span class="wc min"><svg viewBox="0 0 10 10"><path d="M0 5h10" /></svg></span><span class="wc max"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx=".5" /></svg></span><span class="wc close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9" /></svg></span></span>
     </header>
 
     <div class="body">
       <aside class="side">
-        <div class="side-h"><b>notes</b><Icon n="down" s={12} /><span class="grow"></span><Icon n="add" /><Icon n="hide" /><Icon n="locate" /><Icon n="collapse" /></div>
+        <div class="side-h"><b>notes</b><Icon n="down" s={12} /><i class="seam"></i><span class="gbtn" data-graphbtn><Icon n="graph" /></span><span class="grow"></span><Icon n="add" /><Icon n="hide" /><Icon n="locate" /><Icon n="collapse" /></div>
         <div class="seg"><span class="on"><Icon n="files" />Files</span><span><Icon n="recent" />Recent</span></div>
         <div class="filter"><span>Filter files</span><i class="on"><Icon n="filter" /></i><i><Icon n="textSearch" /></i></div>
         <div class="tree">
@@ -75,7 +84,7 @@ const source = [
       <main class="main">
         <div class="tabs" data-tabs></div>
         <div class="crumb" data-kind="html">
-          <span class="dir" data-dir>Travel /</span><b data-title>Lisbon trip.html</b>
+          <span class="dir" data-dir>Space /</span><b data-title>Solar system.html</b>
           <span class="grow"></span>
           <span class="tools">
             <span class="ib" data-tool="agent"><Icon n="agent" /></span>
@@ -103,7 +112,7 @@ const source = [
               <div class="area-in" data-prompt></div>
               <div class="two">
                 <div><label>Format</label><div class="dd">HTML note<Icon n="down" s={12} /></div></div>
-                <div><label>Folder</label><div class="dd">Travel<Icon n="down" s={12} /></div></div>
+                <div><label>Folder</label><div class="dd">Space<Icon n="down" s={12} /></div></div>
               </div>
               <label>File name</label>
               <div class="field" data-fname></div>
@@ -115,23 +124,29 @@ const source = [
             <div class="card">
               <span class="tile"><Icon n="ai" s={16} /></span>
               <div class="h4">Waiting for the agent</div>
-              <p class="mut">It is writing <code>Travel/Lisbon trip.html</code>. This tab turns into the note as soon as the file appears.</p>
-              <p class="mut q">“Five days in Lisbon for two: a day-by-day plan, a packing list and what it will cost”</p>
+              <p class="mut">It is writing <code>Space/Solar system.html</code>. This tab turns into the note as soon as the file appears.</p>
+              <p class="mut q">“Show me the solar system, with the planets moving and a few facts on each”</p>
               <div class="acts"><span class="btn">Show agent panel</span><span class="btn">Send again</span><span class="btn">Cancel</span></div>
             </div>
           </div>
 
-          <!-- Travel/Lisbon trip.html: a page with its own look -->
-          <div class="view page" data-view="trip">
-            <div class="trip">
-              <div class="cover"><i class="sun"></i><i class="hill a"></i><i class="hill b"></i><div class="ttl"><small>Trip plan</small><strong>Five days in Lisbon</strong></div></div>
-              <div class="kpis"><div><b>5</b><span>days</span></div><div><b>2</b><span>people</span></div><div><b>€1,840</b><span>all in, estimated</span></div></div>
-              <div class="cols">
-                <ol class="days">{days.map(([d, t, s], i) => <li style={`--i:${i}`}><em>{d}</em><b>{t}</b><span>{s}</span></li>)}</ol>
-                <div class="pack"><b>Packing</b><div class="meter"><i></i></div><span class="cnt">8 of 12 packed</span>
-                  <ul><li class="ok">Passports</li><li class="ok">Walking shoes</li><li class="ok">Adapter (type F)</li><li>Light jacket</li><li>Sunscreen</li></ul>
-                </div>
-              </div>
+          <!-- Space/Solar system.html: a page that moves, drawn by solar.ts -->
+          <div class="view solar" data-view="solar">
+            <svg class="sky" viewBox="0 0 664 278" preserveAspectRatio="xMidYMid slice">
+              <defs><radialGradient id="wn-sol"><stop offset="0" stop-color="#fff1c9" /><stop offset=".3" stop-color="#ffc076" /><stop offset=".55" stop-color="#ff8a76" stop-opacity=".5" /><stop offset="1" stop-color="#ff8a76" stop-opacity="0" /></radialGradient></defs>
+              <g data-stars fill="#f7ecef"></g>
+              <g data-orbits fill="none" stroke="#f7ecef" stroke-opacity=".13"></g>
+              <g data-back></g>
+              <circle cx="458" cy="139" r="44" fill="url(#wn-sol)" /><circle cx="458" cy="139" r="14" fill="#ffe3a8" />
+              <g data-front></g>
+              <g data-tag><line /><text></text></g>
+            </svg>
+            <div class="over">
+              <small>Explainer</small>
+              <div class="h1">The solar system</div>
+              <p>Eight planets, each at its own pace.</p>
+              <div class="fact"><b data-name>Earth</b><span>A year lasts <em data-year>365 days</em></span><span><em data-far>150 million km</em> from the Sun</span></div>
+              <div class="dots" data-dots></div>
             </div>
           </div>
 
@@ -205,7 +220,7 @@ const source = [
             </div>
           </div>
 
-          <!-- Travel/Trip ideas.md in Split: the outline and its map -->
+          <!-- Space/Space map.md in Split: the outline and its map -->
           <div class="view split" data-view="ideas">
             <div class="src">
               {source.map(([k, t]) => <div class:list={['ln', k]}>{t}</div>)}
@@ -213,16 +228,16 @@ const source = [
             </div>
             <div class="mm" data-map>
               <svg class="mm-edges" data-edges></svg>
-              <span class="mn root" data-n="root">Lisbon</span>
-              <span class="mn l1 b1" data-n="sights">Sights</span>
-              <span class="mn l1 b2" data-n="food">Food</span>
-              <span class="mn l1 b3" data-n="trips">Day trips</span>
-              <span class="mn l2 b1" data-n="alfama" data-p="sights">Alfama</span>
-              <span class="mn l2 b1" data-n="belem" data-p="sights">Belém</span>
-              <span class="mn l2 b2" data-n="nata" data-p="food">Pastéis de nata</span>
-              <span class="mn l2 b2" data-n="market" data-p="food">Time Out Market</span>
-              <span class="mn l2 b3" data-n="sintra" data-p="trips">Sintra</span>
-              <span class="mn l2 b3 new" data-n="cascais" data-p="trips">Cascais</span>
+              <span class="mn root" data-n="root">Solar system</span>
+              <span class="mn l1 b1" data-n="rocky">Rocky planets</span>
+              <span class="mn l1 b2" data-n="giants">Giants</span>
+              <span class="mn l1 b3" data-n="small">Small bodies</span>
+              <span class="mn l2 b1" data-n="earth" data-p="rocky">Earth</span>
+              <span class="mn l2 b1" data-n="mars" data-p="rocky">Mars</span>
+              <span class="mn l2 b2" data-n="jupiter" data-p="giants">Jupiter</span>
+              <span class="mn l2 b2" data-n="saturn" data-p="giants">Saturn</span>
+              <span class="mn l2 b3" data-n="comets" data-p="small">Comets</span>
+              <span class="mn l2 b3 new" data-n="asteroids" data-p="small">Asteroids</span>
               <span class="mm-ctl"><i>–</i><i>Fit</i><i>+</i><i><Icon n="unlocked" s={12} /></i></span>
             </div>
           </div>
@@ -245,14 +260,14 @@ const source = [
               <div class="ln h"># Tuesday, 15 December</div>
               <div class="ln">&nbsp;</div>
               <div class="ln l1">- [x] Pay the December rent</div>
-              <div class="ln l1">- [ ] Book the Lisbon flat</div>
+              <div class="ln l1">- [ ] Book the telescope night</div>
               <div class="ln">&nbsp;</div>
               <div class="ln" data-jsrc></div>
             </div>
             <div class="prev">
               <div class="h2">Tuesday, 15 December</div>
               <div class="chk on"><i><Icon n="done" s={10} /></i>Pay the December rent</div>
-              <div class="chk"><i></i>Book the Lisbon flat</div>
+              <div class="chk"><i></i>Book the telescope night</div>
               <p data-jprev></p>
             </div>
           </div>
@@ -270,24 +285,38 @@ const source = [
   encrypted="wn1:7f3a9c21:Qm9yZWFsaXNfc2VhbGVk…"&gt;</pre>
           </div>
 
+          <!-- Graph view: a tab that is no note -->
+          <div class="view graph" data-view="graph">
+            <svg>
+              {glinks.map(([a, b]) => <line x1={gat(a)[3]} y1={gat(a)[4]} x2={gat(b)[3]} y2={gat(b)[4]} />)}
+              <line class="new" data-gnew pathLength="1" x1={gat('sky')[3]} y1={gat('sky')[4]} x2={gat('solar')[3]} y2={gat('solar')[4]} />
+              {gnodes.map(([id, label, tint, x, y, r], i) => (
+                <g class="gn" data-g={id} transform={`translate(${x} ${y})`} style={`--i:${i}`}>
+                  <circle class="ring" r={r + 4} /><circle class="dot" r={r} fill={tint} /><text y={r + 15}>{label}</text>
+                </g>
+              ))}
+            </svg>
+          </div>
+
           <!-- Picking: outlines, numbers and the tray -->
           <div class="picks" data-picks></div>
           <div class="tray" data-tray>
             <div class="tray-row"><Icon n="grip" class="mut" /><span class="tray-hint" data-trayhint>Click a part of the note</span><span class="chips" data-chips></span><Icon n="keyboard" class="mut" /></div>
-            <div class="tray-msg"><div class="field" data-traymsg></div><span class="send" data-send><Icon n="send" /></span></div>
+            <div class="tray-msg"><div class="field" data-traymsg data-ph="Ask or tell Claude Code"></div><span class="ib" data-trayagent><Icon n="agent" /></span><span class="send" data-send><Icon n="send" /></span></div>
+            <div class="tmenu" data-traymenu><span class="on">Claude Code<Icon n="done" s={13} /></span><span>Codex</span><span data-trayopen>OpenCode</span></div>
             <div class="tray-foot"><span class="btn sm"><Icon n="bookmark" s={12} />Save message</span></div>
           </div>
         </div>
 
         <div class="agent" data-agent>
-          <div class="ag-h"><b data-agname>Claude Code</b><span class="mut" data-agpath>Travel/Lisbon trip.html</span><i class="run">running</i><span class="grow"></span><Icon n="sessions" /><Icon n="restart" /><Icon n="add" /><Icon n="raise" /><Icon n="expand" /><Icon n="down" /></div>
+          <div class="ag-h"><b data-agname>Claude Code</b><span class="mut" data-agpath>Space/Solar system.html</span><i class="run">running</i><span class="grow"></span><Icon n="sessions" /><Icon n="restart" /><Icon n="add" /><Icon n="raise" /><Icon n="expand" /><Icon n="down" /></div>
           <div class="term" data-term></div>
         </div>
       </main>
     </div>
 
     <footer class="sb">
-      <span><i class="dot ok"></i>Live</span><span>12 items</span>
+      <span><i class="dot ok"></i>Live</span><span>13 items</span>
       <span class="git" data-git><span class="gi"><Icon n="git" s={13} /><i class="dot warn"></i></span>main</span>
       <span class="tip" data-gittip>Commit 2 changes on main</span>
       <span class="grow"></span>
@@ -300,9 +329,9 @@ const source = [
         <div class="dlg-h"><Icon n="git" s={15} /><b>Commit changes</b><span class="grow"></span><Icon n="close" /></div>
         <div class="dlg-b">
           <p class="sub">2 changes on <b>main</b></p>
-          <div class="list"><div><span>Journal/2026-12-15.md</span><em>Changed</em></div><div><span>Travel/Lisbon trip.html</span><em>New</em></div></div>
+          <div class="list"><div><span>Journal/2026-12-15.md</span><em>Changed</em></div><div><span>Space/Solar system.html</span><em>New</em></div></div>
           <label>Message</label>
-          <div class="field focus">Update 2026-12-15.md and Lisbon trip.html</div>
+          <div class="field focus">Update 2026-12-15.md and Solar system.html</div>
           <p class="hint">What changed, in a line; it stays in the history.</p>
         </div>
         <div class="dlg-f"><span class="btn">Cancel</span><span class="btn" data-push>Commit and push</span><span class="btn pri">Commit</span></div>
