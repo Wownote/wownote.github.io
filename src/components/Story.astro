@@ -118,11 +118,6 @@ const steps = [
     for (const l of links) l.classList.toggle('on', l.dataset.go === id);
     if (inView) demo.play(id);
   };
-  // The step crossing the middle of the screen is the one playing.
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting) activate((e.target as HTMLElement).dataset.step!);
-  }, { rootMargin: '-48% 0px -48% 0px' });
-  steps.forEach((s) => io.observe(s));
   // Nothing plays while the tour is off screen.
   new IntersectionObserver(([e]) => {
     inView = e.isIntersecting;
@@ -135,23 +130,26 @@ const steps = [
   const stick = document.querySelector<HTMLElement>('.stick')!;
   const narrow = matchMedia('(max-width: 1100px)');
   let queued = false;
-  const fade = () => {
+  const update = () => {
     queued = false;
     const edge = stick.getBoundingClientRect().bottom;
-    const cuts = steps.map((s) => {
-      const r = s.getBoundingClientRect();
-      return narrow.matches && r.top < edge ? Math.min(edge - r.top, r.height) : null;
-    });
+    const rects = steps.map((s) => s.getBoundingClientRect());
+    // The step crossing the middle of the screen is the one playing; in one column, the middle of the room left under
+    // the window.
+    const line = narrow.matches ? (Math.min(edge, innerHeight) + innerHeight) / 2 : innerHeight / 2;
+    const on = steps[rects.findIndex((r) => r.top <= line && r.bottom > line)]?.dataset.step;
+    if (on && on !== current) activate(on);
+    const cuts = rects.map((r) => (narrow.matches && r.top < edge ? Math.min(edge - r.top, r.height) : null));
     steps.forEach((s, i) => {
       const cut = cuts[i];
       s.style.maskImage = cut === null ? '' : `linear-gradient(transparent ${cut}px, #000 ${cut + 28}px)`;
     });
   };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(fade); } };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
-  fade();
   activate('html');
+  update();
 </script>
 
 <style>
