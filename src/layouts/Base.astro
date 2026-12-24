@@ -35,6 +35,7 @@ const imageUrl = Astro.site ? new URL(ogImage.src, Astro.site).href : undefined;
     {imageUrl && <meta property="og:image" content={imageUrl} />}
     {imageUrl && <meta property="og:image:width" content={String(ogImage.width)} />}
     {imageUrl && <meta property="og:image:height" content={String(ogImage.height)} />}
+    {imageUrl && <meta property="og:image:alt" content="Wownote: a workspace for notes, web pages and mini-apps, shared with your AI agent" />}
     <meta name="twitter:card" content="summary_large_image" />
     {website && <script type="application/ld+json" set:html={website} />}
     <script is:inline>
