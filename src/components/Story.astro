@@ -13,14 +13,14 @@ const steps = [
   },
   {
     id: 'agents', label: 'Agents', kicker: 'Agents',
-    title: 'Works with the AI agent you already use',
-    text: `Wownote supports <b>${ADAPTERS.length} AI agents</b>, so you keep the agent and the account you already have. Whichever you choose can build a page, and change it later when you ask in plain words.`,
+    title: 'Work on your notes together with your agent',
+    text: `Ask for a change in plain words, answer your agent’s questions right over the note, and <b>compare the versions it makes side by side</b>. Wownote supports ${ADAPTERS.length} AI agents, so you keep the agent and the account you already have.`,
     agents: true,
   },
   {
     id: 'components', label: 'Components', kicker: 'Components',
     title: 'Built-in components save your agent tokens',
-    text: 'Wownote comes with <b>22 components</b>, such as charts, timelines, tabs and quizzes, and teaches your agent how to use them. The agent writes one short tag instead of the code behind a chart, so a page takes <b>fewer tokens</b> and matches your Wownote theme.',
+    text: 'Wownote comes with <b>ready-made components</b>, such as charts, timelines, tabs and quizzes, and teaches your agent how to use them. The agent writes one short tag instead of the code behind a chart, so a page takes <b>fewer tokens</b> and matches your Wownote theme.',
   },
   {
     id: 'pick', label: 'Pick and send', kicker: 'Pick and send',
@@ -28,17 +28,22 @@ const steps = [
     text: 'When a page is almost right, pick the blocks, an area or the words that need work, and say what should change. Your agent gets <b>exactly the parts you picked</b>, so a short message is enough.',
   },
   {
-    id: 'map', label: 'Mind maps', kicker: 'Mind maps', fresh: true,
+    id: 'mini', label: 'Mini-apps', kicker: 'Mini-apps', fresh: true,
+    title: 'Make your own mini-apps',
+    text: 'A note can be an app of your own: a tracker, a planner, a dashboard. It’s built like any web page, <b>saves its data in your folder</b> once you allow it, and can have buttons that ask your agent to do the next step.',
+  },
+  {
+    id: 'map', label: 'Mind maps', kicker: 'Mind maps',
     title: 'Write an outline. Wownote draws the map.',
     text: 'A mind map in Wownote is a <b>plain Markdown list</b>. Change the text or the map, and the other follows, so you and your agent can both work on it.',
   },
   {
-    id: 'board', label: 'Boards', kicker: 'Boards', fresh: true,
+    id: 'board', label: 'Boards', kicker: 'Boards',
     title: 'Lay out your ideas on a board',
     text: 'Put cards, flowchart shapes and whole notes on one canvas, and connect them with arrows, so a whole process fits on one screen. Boards are <b>.canvas files</b>, which Obsidian opens too.',
   },
   {
-    id: 'graph', label: 'Graph view', kicker: 'Graph view', fresh: true,
+    id: 'graph', label: 'Graph view', kicker: 'Graph view',
     title: 'See how your notes connect',
     text: 'Graph view draws <b>every note and every link</b> between them, and follows your files as they change. Pick a few notes there and send them to your agent with a message.',
   },
@@ -124,6 +129,28 @@ const steps = [
     if (inView) demo.play(current); else demo.stop();
   }).observe(document.querySelector('#tour')!);
   steps[0].parentElement!.classList.add('live');
+
+  // In one column the text scrolls up under the window. It fades out there, since a solid box behind the window would
+  // cover the page's lights.
+  const stick = document.querySelector<HTMLElement>('.stick')!;
+  const narrow = matchMedia('(max-width: 1100px)');
+  let queued = false;
+  const fade = () => {
+    queued = false;
+    const edge = stick.getBoundingClientRect().bottom;
+    const cuts = steps.map((s) => {
+      const r = s.getBoundingClientRect();
+      return narrow.matches && r.top < edge ? Math.min(edge - r.top, r.height) : null;
+    });
+    steps.forEach((s, i) => {
+      const cut = cuts[i];
+      s.style.maskImage = cut === null ? '' : `linear-gradient(transparent ${cut}px, #000 ${cut + 28}px)`;
+    });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(fade); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  fade();
   activate('html');
 </script>
 
@@ -145,11 +172,12 @@ const steps = [
   .names li { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px 4px 4px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-muted); background: var(--surface); }
   .names .mark { flex: none; width: 20px; height: 20px; padding: 3px; color: var(--fg); }
   .names .mark.pic { padding: 1px; border-radius: 50%; }
-  .stick { position: sticky; top: max(76px, calc(50vh - 318px)); align-self: start; display: flex; flex-direction: column; align-items: center; }
+  .stick { position: sticky; top: max(76px, calc(50vh - 318px)); align-self: start; display: flex; flex-direction: column; align-items: center; container-type: inline-size; }
   .fit { width: 100%; max-width: 880px; aspect-ratio: 880 / 600; position: relative; }
   .fit :global(.wn) { transform-origin: top left; position: absolute; left: 0; top: 0; }
-  .scenes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 16px; }
-  .scenes a { font-size: 14px; text-decoration: none; color: var(--fg-muted); padding: 4px 12px; border-radius: 999px; border: 1px solid transparent; transition: color .2s, border-color .2s, background .2s; }
+  /* Always one row: the names shrink with the window above them. */
+  .scenes { display: flex; justify-content: space-evenly; width: 100%; max-width: 880px; margin-top: 16px; white-space: nowrap; }
+  .scenes a { font-size: clamp(12px, 1.7cqw, 14px); text-decoration: none; color: var(--fg-muted); padding: 4px clamp(4px, 2.2cqw - 9.5px, 10px); border-radius: 999px; border: 1px solid transparent; transition: color .2s, border-color .2s, background .2s; }
   .scenes a:hover { color: var(--fg); }
   .scenes a.on { color: var(--fg); border-color: var(--line); background: var(--surface); }
   /* Room below the last step, so the window stays put while it is read. */
@@ -157,7 +185,7 @@ const steps = [
 
   @media (max-width: 1100px) {
     .grid { grid-template-columns: 1fr; gap: 0; }
-    .stick { order: -1; top: 56px; z-index: 2; background: var(--bg); padding: 12px 0 8px; }
+    .stick { order: -1; top: 56px; z-index: 2; padding: 12px 0 8px; }
     .scenes { display: none; }
     .step { min-height: 62vh; padding: 32px 0; }
     h3 { font-size: 24px; }

@@ -1,0 +1,12 @@
+---
+// Space/Trip to Mars.html, the first version: the flight as a list.
+const legs = [
+  ['30 July 2020', 'Launch', 'From Cape Canaveral, Florida'],
+  ['203 days', 'Cruise', '471 million km around the Sun'],
+  ['18 February 2021', 'Landing', 'In Jezero crater, once a lake'],
+];
+---
+<div class="trip">
+  <div class="h1">How Perseverance reached Mars</div>
+  {legs.map(([when, what, note]) => <div class="leg"><i></i><small>{when}</small><b>{what}</b><span>{note}</span></div>)}
+</div>

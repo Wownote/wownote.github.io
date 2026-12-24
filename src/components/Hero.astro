@@ -4,8 +4,9 @@ import { PLATFORMS } from '../data/platforms';
 ---
 <section class="hero" id="top">
   <div class="wrap">
-    <h1>A browser for the notes<br class="wide" /> your AI&nbsp;agent writes</h1>
-    <p class="sub">AI agents build web pages in seconds, with charts, animations, even small apps. But most notes apps are made for plain text, and browsers aren’t made for notes. Wownote solves both problems: it’s a notes app that shows web pages, with your AI agent beside them to change any part you pick. It’s free, runs on Windows, macOS and Linux, and stores your notes locally, with no account.</p>
+    <h1>A workspace for notes, web&nbsp;pages and mini&#8209;apps, shared with your AI&nbsp;agent</h1>
+    <p class="sub">Write plain notes in Markdown, as in any notes app. When you want more, describe it, and your AI agent makes it: a web page, or a mini-app that saves its data in your folder. Then work on it together: pick a part to change, answer the agent’s questions and compare versions side by side.</p>
+    <p class="promise">Free. No telemetry. Your notes stay on your computer, as plain files.</p>
     <div class="ctas">
       <a class="btn pri" href="#download" data-dl>
         {PLATFORMS.map((p) => <span class="os-only" data-for={p.id}>Download for {p.name}</span>)}
@@ -21,7 +22,8 @@ import { PLATFORMS } from '../data/platforms';
   .hero { padding: 96px 0 32px; }
   h1 { font-size: clamp(38px, 5vw, 70px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; margin: 24px 0 24px; max-width: 1200px; text-wrap: balance;
     background: linear-gradient(180deg, #fff 35%, #c9b5be); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .sub { font-size: 20px; line-height: 1.5; color: var(--fg-muted); max-width: 700px; margin: 0 0 32px; }
+  .sub { font-size: 20px; line-height: 1.5; color: var(--fg-muted); max-width: 700px; margin: 0 0 16px; }
+  .promise { font-size: 16px; font-weight: 700; color: var(--fg); max-width: 700px; margin: 0 0 32px; }
   .ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .os-only { display: none; }
   :global(html[data-os='windows']) .os-only[data-for='windows'],
@@ -29,7 +31,5 @@ import { PLATFORMS } from '../data/platforms';
   :global(html[data-os='linux']) .os-only[data-for='linux'],
   :global(html[data-os='other']) .os-only[data-for='other'],
   :global(html:not([data-os])) .os-only[data-for='other'] { display: inline; }
-  /* Below this width the forced break would leave short lines; balancing picks the breaks there. */
-  @media (max-width: 640px) { h1 br.wide { display: none; } }
   @media (max-width: 560px) { .ctas .btn { flex: 1 1 100%; justify-content: center; } }
 </style>

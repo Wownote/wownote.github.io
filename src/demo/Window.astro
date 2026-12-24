@@ -1,6 +1,8 @@
 ---
 // A drawn Wownote window, Cozy dark, at the app's own sizes. The player (player.ts) switches what it shows.
 import Icon from './Icon.astro';
+import Trip from './Trip.astro';
+import TripMap from './TripMap.astro';
 import './demo.css';
 import icon16 from '../assets/logo/wownote-icon16-dark.svg';
 
@@ -10,9 +12,13 @@ const tree = [
   { folder: 'Journal', files: [{ id: 'journal', name: '2026-12-15', icon: 'note' }] },
   { folder: 'Money', files: [{ id: 'budget', name: 'December budget.html', icon: 'html', badges: ['HTML', 'AI'] }] },
   { folder: 'Space', files: [
+    { id: 'globe', name: 'Earth globe.html', icon: 'html', badges: ['HTML', 'AI'] },
     { id: 'sky', name: 'Night sky log', icon: 'note' },
+    { id: 'pins', name: 'pins.csv', icon: 'file' },
     { id: 'solar', name: 'Solar system.html', icon: 'html', badges: ['HTML', 'AI'] },
     { id: 'ideas', name: 'Space map', icon: 'map' },
+    { id: 'trip', name: 'Trip to Mars.html', icon: 'html', badges: ['HTML', 'AI'] },
+    { id: 'trips', name: 'Trip to Mars', icon: 'variants', badges: ['2'] },
   ] },
   { folder: 'Work', files: [
     { id: 'flow', name: 'Checkout flow.html', icon: 'html', badges: ['HTML', 'AI'] },
@@ -29,17 +35,19 @@ const gnodes = [
   ['budget', 'December budget.html', '#4ade80', 96, 30, 6], ['run', 'Half marathon.html', '#e0a23a', 84, 199, 5],
   ['flow', 'Checkout flow.html', '#fb923c', 486, 188, 6], ['release', 'Release flow.canvas', '#fb923c', 566, 134, 7],
   ['staging', 'Staging server.html', '#fb923c', 584, 222, 5], ['checkout', 'Checkout form.html', '#bf7af0', 388, 232, 6],
+  ['trip', 'Trip to Mars.html', '#60a5fa', 536, 48, 6], ['globe', 'Earth globe.html', '#60a5fa', 258, 112, 6],
 ] as const;
 const glinks = [
   ['ideas', 'solar'], ['ideas', 'sky'], ['reading', 'ideas'], ['inbox', 'reading'], ['inbox', 'journal'], ['journal', 'sky'],
   ['journal', 'budget'], ['inbox', 'run'], ['flow', 'release'], ['release', 'staging'], ['checkout', 'flow'], ['reading', 'checkout'],
+  ['trip', 'solar'], ['globe', 'ideas'],
 ] as const;
 const gat = (id: string) => gnodes.find((n) => n[0] === id)!;
 
-const cats = [
-  ['Rent', 950, '#8aa8f6'], ['Food', 520, '#3cc985'], ['Transport', 180, '#e0a23a'],
-  ['Fun', 310, '#ff8a76'], ['Bills', 235, '#bf7af0'], ['Other', 120, '#b3a3ab'],
-] as const;
+const pins = [
+  ['Cairo', '30.0, 31.2', 'The pyramids nearby are 4,500 years old'], ['Nairobi', '-1.3, 36.8', 'A national park lies inside the city'],
+  ['Reykjavík', '64.1, -21.9', 'Hot water from underground heats the homes'], ['Cape Town', '-33.9, 18.4', 'The mountain above the city has a flat top'],
+];
 const weeks = [20, 24, 28, 22, 30];
 const source = [
   ['meta', '---'], ['meta', 'wn-note-type: mindmap'], ['meta', 'wn-layout: right'], ['meta', '---'],
@@ -61,17 +69,17 @@ const source = [
 
     <div class="body">
       <aside class="side">
-        <div class="side-h"><b>notes</b><Icon n="down" s={12} /><i class="seam"></i><span class="gbtn" data-graphbtn><Icon n="graph" /></span><span class="grow"></span><Icon n="add" /><Icon n="hide" /><Icon n="locate" /><Icon n="collapse" /></div>
+        <div class="side-h"><b>notes</b><Icon n="down" s={12} /><i class="seam"></i><span class="gbtn" data-graphbtn><Icon n="graph" /></span><span class="grow"></span><Icon n="add" /><Icon n="down" s={11} class="tight" /><Icon n="hide" /><Icon n="locate" /><Icon n="collapse" /></div>
         <div class="seg"><span class="on"><Icon n="files" />Files</span><span><Icon n="recent" />Recent</span></div>
-        <div class="filter"><span>Filter files</span><i class="on"><Icon n="filter" /></i><i><Icon n="textSearch" /></i></div>
+        <div class="filter"><span>Filter files</span><span class="grp"><i class="on"><Icon n="filter" /></i><i><Icon n="textSearch" /></i></span></div>
         <div class="tree">
           {tree.map((g) => (
             <>
               <div class="row folder" data-folder={g.folder}><Icon n="right" s={12} class="chev" /><Icon n="folder" class="fi closed" /><Icon n="folderOpen" class="fi open" /><span class="nm">{g.folder}</span></div>
               {g.files.map((f) => (
                 <div class="row file" data-file={f.id} data-in={g.folder} data-k={f.icon}>
-                  <Icon n={f.icon} /><span class="nm">{f.name}</span>
-                  {('badges' in f ? f.badges : []).map((b: string) => <i class:list={['bdg', b === 'AI' && 'ai']}>{b}</i>)}
+                  {f.icon === 'variants' && <Icon n="right" s={12} class="chev" />}<Icon n={f.icon === 'file' ? 'note' : f.icon} /><span class="nm">{f.name}</span>
+                  {('badges' in f ? f.badges : []).map((b: string) => <i class:list={['bdg', b === 'AI' && 'ai', f.icon === 'variants' && 'count']}>{b}</i>)}
                 </div>
               ))}
             </>
@@ -85,22 +93,22 @@ const source = [
         <div class="tabs" data-tabs></div>
         <div class="crumb" data-kind="html">
           <span class="dir" data-dir>Space /</span><b data-title>Solar system.html</b>
+          <span class="vars" data-vars><span class="ib"><Icon n="left" /></span><span class="btn sm"><Icon n="variants" s={12} />1 of 2<Icon n="down" s={12} /></span><span class="ib"><Icon n="right" /></span><span class="soft"><Icon n="last" s={12} />Open latest</span></span>
           <span class="grow"></span>
           <span class="tools">
             <span class="ib" data-tool="agent"><Icon n="agent" /></span>
-            <span class="ib k-note" data-tool="pick"><Icon n="pick" /></span>
-            <span class="ib k-note" data-tool="area"><Icon n="area" /></span>
+            <span class="grp k-note" data-pickgrp><span class="ib" data-tool="pick"><Icon n="pick" /></span><span class="ib" data-tool="area"><Icon n="area" /></span></span>
             <i class="sep k-note"></i>
             <span class="ib k-html"><Icon n="wide" /></span>
             <span class="ib k-map"><Icon n="map" /></span>
-            <span class="ib" data-tool="code"><Icon n="code" /></span>
-            <span class="ib" data-tool="split"><Icon n="split" /></span>
-            <span class="ib k-note" data-tool="show"><Icon n="show" /></span>
-            <span class="ib k-board on"><Icon n="board" /></span>
+            <span class="grp k-modes"><span class="ib" data-tool="code"><Icon n="code" /></span><span class="ib" data-tool="split"><Icon n="split" /></span><span class="ib k-note" data-tool="show"><Icon n="show" /></span><span class="ib k-board on"><Icon n="board" /></span></span>
+            <span class="ib k-var" data-tool="beside"><Icon n="beside" /></span>
             <i class="sep"></i>
             <span class="ib"><Icon n="more" /></span>
           </span>
         </div>
+
+        <div class="banner" data-banner><Icon n="info" s={16} /><span>This note asks to read and change Space/pins.csv.</span><span class="btn sm">Not now</span><span class="btn sm">Allow this time</span><span class="btn sm pri" data-allow>Allow</span></div>
 
         <div class="stage">
           <!-- New AI note, as a tab of its own -->
@@ -159,14 +167,6 @@ const source = [
               <div class="stat"><span>Saved</span><b>€480</b><em class="good">+€60</em></div>
               <div class="stat"><span>Rent share</span><b>41%</b><em>of spending</em></div>
             </div>
-            <div class="added" data-add="chart">
-              <div class="h3">Spending by category</div>
-              <div class="bars">{cats.map(([n, v, c], i) => <div class="col" style={`--h:${Math.round(v / 1000 * 118)}px;--c:${c};--i:${i}`}><b>€{v}</b><i></i><span>{n}</span></div>)}</div>
-            </div>
-            <div class="added whatif" data-add="whatif">
-              <span>What if rent were</span><div class="slider"><i></i><b></b></div><strong data-rent>€950</strong>
-              <span class="res">You'd save <em data-save>€480</em> a month</span>
-            </div>
           </div>
 
           <!-- Health/Half marathon.html in Split: the components' tags the agent writes, and the page they draw -->
@@ -186,26 +186,26 @@ const source = [
             </div>
           </div>
 
-          <!-- Work/Checkout flow.html: an animated diagram -->
-          <div class="view note" data-view="flow">
-            <div class="h1">Checkout flow</div>
-            <p>How one checkout request moves through the services, and where it waits.</p>
-            <svg class="arch" viewBox="0 0 600 250" role="img" aria-label="Services a checkout request passes through">
-              <defs><marker id="wn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#776a74" /></marker></defs>
-              <path id="wn-p1" class="edge" d="M110 125 H150" marker-end="url(#wn-arrow)" />
-              <path id="wn-p2" class="edge" d="M260 125 H300" marker-end="url(#wn-arrow)" />
-              <path id="wn-p3" class="edge slow" d="M410 118 C440 118 440 50 470 50" marker-end="url(#wn-arrow)" />
-              <path id="wn-p4" class="edge" d="M410 125 H470" marker-end="url(#wn-arrow)" />
-              <path id="wn-p5" class="edge" d="M410 132 C440 132 440 200 470 200" marker-end="url(#wn-arrow)" />
-              {[['Web app', 0, 104], ['API gateway', 150, 104], ['Checkout', 300, 104], ['Payments', 470, 29, 1], ['Inventory', 470, 104], ['Queue', 470, 179]].map(([t, x, y, slow]) => (
-                <g class:list={['node', slow && 'slow']} transform={`translate(${x} ${y})`}><rect width="110" height="42" rx="8" /><text x="55" y="26" text-anchor="middle">{t}</text></g>
-              ))}
-              <g class="badge" transform="translate(470 0)"><rect width="110" height="22" rx="11" /><text x="55" y="15" text-anchor="middle">p95 840 ms</text></g>
-              {[['wn-p1', 1.1], ['wn-p2', 1.1], ['wn-p3', 2.6, 1], ['wn-p4', 1.3], ['wn-p5', 1.7]].map(([id, dur, slow], i) => [0, 1].map((k) => (
-                <circle r="4" class:list={['dot', slow && 'warm']}><animateMotion dur={`${dur}s`} begin={`${(i * 0.3 + k * Number(dur) / 2).toFixed(2)}s`} repeatCount="indefinite"><mpath href={`#${id}`} /></animateMotion></circle>
-              )))}
-            </svg>
-            <div class="callout"><b>Where it waits</b>Payments answers in 840 ms at p95, and retries back off after 2 s.</div>
+          <!-- Space/Trip to Mars: one note, then its two variants side by side -->
+          <div class="view note" data-view="trip"><Trip /></div>
+          <div class="view pair" data-view="trips">
+            <div class="pane"><div class="pane-h cur"><span class="btn sm"><span class="nm">Trip to Mars.html</span><Icon n="down" s={12} /></span><span class="grow"></span><Icon n="left" /><Icon n="right" /></div><Trip /></div>
+            <div class="pane"><div class="pane-h"><span class="btn sm"><span class="nm">Trip to Mars, as a map.html</span><Icon n="down" s={12} /></span><span class="grow"></span><Icon n="left" /><Icon n="right" /></div><TripMap /></div>
+          </div>
+
+          <!-- Space/Earth globe.html: a mini-app, drawn by globe.ts -->
+          <div class="view globe" data-view="globe">
+            <div class="gl-side">
+              <div class="h1">Earth globe</div>
+              <p>Click a place to pin it.</p>
+              <div class="csv" data-csv>
+                <div class="csv-h"><Icon n="note" s={13} /><b>Space/pins.csv</b><span data-csvstate></span></div>
+                <div class="csv-wait">Allow this note to read it.</div>
+                {pins.map(([n, at, f]) => <div class="pin" data-pin={n}><code>{n}, {at}<span data-fact>, {f}</span></code></div>)}
+              </div>
+              <span class="action" data-action><Icon n="agent" />Add facts to my pins</span>
+            </div>
+            <div class="gl-ball"><canvas data-globe></canvas><canvas data-globepins></canvas><div class="gl-card" data-glcard><b></b><span></span></div></div>
           </div>
 
           <!-- Design/Checkout form.html: a UI mockup to review -->
@@ -306,6 +306,14 @@ const source = [
             <div class="tmenu" data-traymenu><span class="on">Claude Code<Icon n="done" s={13} /></span><span>Codex</span><span data-trayopen>OpenCode</span></div>
             <div class="tray-foot"><span class="btn sm"><Icon n="bookmark" s={12} />Save message</span></div>
           </div>
+
+          <!-- The agent's question about the note -->
+          <div class="tray ask" data-ask>
+            <div class="tray-row"><span class="asks"><Icon n="agent" s={12} />The agent asks</span><span class="grow"></span><Icon n="close" class="mut" /></div>
+            <div class="ask-q">What should the picture show?</div>
+            <div class="ask-o"><span class="btn" data-answer>The flight path</span><span class="btn">Sizes and distances</span></div>
+            <div class="tray-row"><div class="field">Write your own answer</div><span class="send off"><Icon n="send" /></span></div>
+          </div>
         </div>
 
         <div class="agent" data-agent>
@@ -316,10 +324,11 @@ const source = [
     </div>
 
     <footer class="sb">
-      <span><i class="dot ok"></i>Live</span><span>13 items</span>
+      <span><i class="dot ok"></i>Live</span><span>21 items</span>
       <span class="git" data-git><span class="gi"><Icon n="git" s={13} /><i class="dot warn"></i></span>main</span>
       <span class="tip" data-gittip>Commit 2 changes on main</span>
       <span class="grow"></span>
+      <span class="files" data-files><span class="gi"><Icon n="noteFiles" s={14} /><i class="dot ok"></i></span><span data-filesuse></span></span>
       <span class="agents" data-agents><span class="gi"><Icon n="agent" s={13} /><i class="dot ok"></i></span><span data-agcount>1 agent</span></span>
       <span><Icon n="spelling" s={13} />EN</span><span><Icon n="dark" s={13} /></span>
     </footer>
@@ -335,6 +344,11 @@ const source = [
           <p class="hint">What changed, in a line; it stays in the history.</p>
         </div>
         <div class="dlg-f"><span class="btn">Cancel</span><span class="btn" data-push>Commit and push</span><span class="btn pri">Commit</span></div>
+      </div>
+      <div class="dlg send-q" data-dlg="send">
+        <div class="dlg-h"><b>Send this to the agent?</b></div>
+        <div class="dlg-b"><p>The “Add facts to my pins” button in this note sends the agent: “Add a fact to each place in Space/pins.csv.” With Always send, the button won’t ask again while its message stays the same.</p></div>
+        <div class="dlg-f"><span class="btn">Cancel</span><span class="btn">Send this time</span><span class="btn pri" data-always>Always send</span></div>
       </div>
       <div class="dlg" data-dlg="unlock">
         <div class="dlg-h"><Icon n="locked" s={15} /><b>Unlock secrets</b><span class="grow"></span><Icon n="close" /></div>

@@ -1,5 +1,6 @@
 // Plays the scenes in the drawn Wownote window: one scene per step of the story, looped while its step is in view.
 import { ICONS, type IconName } from './icons';
+import { mountGlobe } from './globe';
 import { mountSolar } from './solar';
 
 const W = 880;
@@ -16,7 +17,9 @@ const DOCS: Record<string, Doc> = {
   ainote: { dir: '', title: 'New AI note', kind: 'form', view: 'ainote' },
   waiting: { dir: '', title: 'New AI note', kind: 'form', view: 'waiting' },
   solar: { file: 'solar', folder: 'Space', dir: 'Space /', title: 'Solar system.html', kind: 'html', view: 'solar' },
-  flow: { file: 'flow', folder: 'Work', dir: 'Work /', title: 'Checkout flow.html', kind: 'html', view: 'flow' },
+  trip: { file: 'trip', folder: 'Space', dir: 'Space /', title: 'Trip to Mars.html', kind: 'html', view: 'trip' },
+  trips: { file: 'trips', folder: 'Space', dir: 'Space /', title: 'Trip to Mars.html', kind: 'html', view: 'trips' },
+  globe: { file: 'globe', folder: 'Space', dir: 'Space /', title: 'Earth globe.html', kind: 'html', view: 'globe' },
   checkout: { file: 'checkout', folder: 'Design', dir: 'Design /', title: 'Checkout form.html', kind: 'html', view: 'checkout' },
   ideas: { file: 'ideas', folder: 'Space', dir: 'Space /', title: 'Space map', kind: 'map', view: 'ideas' },
   release: { file: 'release', folder: 'Work', dir: 'Work /', title: 'Release flow.canvas', kind: 'board', view: 'release' },
@@ -28,7 +31,8 @@ const TABS: Record<string, Tab> = {
   budget: { id: 'budget', name: 'December budget.html', icon: 'html' },
   graph: { id: 'graph', name: 'Graph view', icon: 'graph' },
   solar: { id: 'solar', name: 'Solar system.html', icon: 'html' },
-  flow: { id: 'flow', name: 'Checkout flow.html', icon: 'html' },
+  trip: { id: 'trip', name: 'Trip to Mars.html', icon: 'html' },
+  globe: { id: 'globe', name: 'Earth globe.html', icon: 'html' },
   checkout: { id: 'checkout', name: 'Checkout form.html', icon: 'html' },
   ideas: { id: 'ideas', name: 'Space map', icon: 'map' },
   release: { id: 'release', name: 'Release flow.canvas', icon: 'board' },
@@ -58,6 +62,11 @@ const hl = (s: string) =>
   esc(s).replace(/(&lt;\/?[\w-]+)|([\w-]+)(?==)|("[^"]*")|(&gt;)/g, (m, tag, attr, val, gt) =>
     tag || gt ? `<span class="t">${m}</span>` : attr ? `<span class="a">${m}</span>` : val ? `<span class="v">${m}</span>` : m);
 
+// Where the globe scene turns to, the places its file already holds, and the one pinned by hand.
+const GLOBE_LON = 24;
+const SAVED = [{ name: 'Cairo', lat: 30, lon: 31.2 }, { name: 'Nairobi', lat: -1.3, lon: 36.8 }, { name: 'Reykjavík', lat: 64.1, lon: -21.9 }];
+const ADDED = { name: 'Cape Town', lat: -33.9, lon: 18.4 };
+
 const PROMPT = 'Show me the solar system, with the planets moving and a few facts on each';
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44);
 
@@ -70,6 +79,8 @@ export function mountDemo(root: HTMLElement) {
   const term = q('[data-term]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   mountSolar(q('[data-view="solar"]'), reduced);
+  const ball = q<HTMLCanvasElement>('[data-globe]');
+  const globe = mountGlobe(ball, q<HTMLCanvasElement>('[data-globepins]'), reduced);
 
   // Positions in the window's own 880 px space, whatever its drawn scale.
   const rectIn = (el: Element, box: Element = win) => {
@@ -174,7 +185,7 @@ export function mountDemo(root: HTMLElement) {
     const d = document.createElement('div');
     d.innerHTML = html || '&nbsp;';
     term.append(d);
-    while (term.children.length > 8) term.firstElementChild?.remove();
+    while (term.children.length > 7) term.firstElementChild?.remove();
     return d;
   };
   const tool = (name: string, on: boolean) => q(`[data-tool="${name}"]`).classList.toggle('on', on);
@@ -186,6 +197,31 @@ export function mountDemo(root: HTMLElement) {
   const dialog = (name: string | null) => {
     q('[data-scrim]').classList.toggle('on', !!name);
     for (const d of qa('[data-dlg]')) d.classList.toggle('on', d.dataset.dlg === name);
+  };
+
+  // One row stands for a note and its variants.
+  const group = (on: boolean) => {
+    q('[data-file="trip"]').toggleAttribute('data-hide', on);
+    q('[data-file="trips"]').toggleAttribute('data-hide', !on);
+  };
+  const files = (use: '' | 'Reading files' | 'Changing files' | null) => {
+    q('[data-files]').classList.toggle('on', use !== null);
+    q('[data-files]').classList.toggle('busy', !!use);
+    q('[data-filesuse]').textContent = use ?? '';
+  };
+
+  // The globe's file, in the note and in the tree, as the note or the agent works with it.
+  const csv = (use: 'Reading' | 'Saving' | null, done = '') => {
+    q('[data-csv]').classList.toggle('busy', !!use);
+    q('[data-csvstate]').textContent = use ?? done;
+    files(use === 'Reading' ? 'Reading files' : use ? 'Changing files' : '');
+    if (use) touch();
+  };
+  const touch = () => {
+    const row = q('[data-file="pins"]');
+    row.classList.remove('touched');
+    void row.offsetWidth;
+    row.classList.add('touched');
   };
 
   // ---- picking ----
@@ -302,11 +338,20 @@ export function mountDemo(root: HTMLElement) {
     q('[data-fname]').classList.remove('hl', 'focus');
     q('[data-file="solar"]').removeAttribute('data-hide');
     q('[data-file="solar"]').classList.remove('fresh');
-    // budget
-    for (const a of qa('[data-add]')) a.classList.remove('on');
-    q('.slider').style.removeProperty('--v');
-    q('[data-rent]').textContent = '€950';
-    q('[data-save]').textContent = '€480';
+    // variants
+    group(false);
+    delete q('.crumb').dataset.variants;
+    tool('beside', false);
+    q('[data-ask]').classList.remove('on');
+    // globe
+    globe.reset();
+    files(null);
+    q('[data-banner]').classList.remove('on');
+    for (const p of qa('[data-pin]')) p.classList.remove('on', 'told');
+    q('[data-glcard]').classList.remove('on');
+    q('[data-csv]').classList.remove('open', 'busy');
+    q('[data-csvstate]').textContent = '';
+    q('[data-file="pins"]').classList.remove('touched');
     // mockup
     q('[data-mock]').dataset.mock = 'before';
     // map
@@ -385,35 +430,44 @@ export function mountDemo(root: HTMLElement) {
     },
 
     async agents(k) {
-      setTabs([TABS.budget, TABS.flow], 'budget');
-      show('budget');
-      agent(true, 'Codex', 'Money/December budget.html');
-      await k.wait(700);
-      const input = line('<span class="d">› </span>');
+      setTabs([TABS.solar, { ...TABS.trip, live: true }], 'trip');
+      show('trip');
+      agent(true, 'Claude Code', 'Space/Trip to Mars.html');
+      await k.wait(1100);
       const typed = document.createElement('span');
-      input.append(typed);
-      await k.type(typed, 'Add a chart by category and a what-if slider for rent', 30);
+      line('<span class="d">&gt; </span>').append(typed);
+      await k.type(typed, 'Make another version of this page, as a picture', 30);
       line('');
       await k.wait(800);
-      line('<span class="o">•</span> Edited Money/December budget.html <span class="g">(+46</span> <span class="o">-2)</span>');
-      q('[data-add="chart"]').classList.add('on');
-      await k.wait(1500);
-      line('<span class="o">•</span> Added a bar chart and a slider that works out what you save.');
-      q('[data-add="whatif"]').classList.add('on');
-      q('[data-view="budget"]').scrollTo({ top: q('[data-add="chart"]').offsetTop - 14, behavior: k.fast ? 'auto' : 'smooth' });
-      await k.wait(1200);
-      q('.slider').style.setProperty('--v', '80%');
-      for (let r = 950; r >= 800; r -= 10) {
-        q('[data-rent]').textContent = `€${r}`;
-        q('[data-save]').textContent = `€${480 + 950 - r}`;
-        await k.wait(100);
-      }
-      await k.wait(2200);
-      setTabs([TABS.budget, TABS.flow], 'flow');
-      show('flow', true);
-      agent(true, 'Claude Code', 'Work/Checkout flow.html');
-      q('[data-agent]').classList.add('mini');
-      await k.wait(4200);
+      line('<span class="o">●</span> <span class="b">wownote - ask_user</span> (MCP)');
+      await k.wait(400);
+      q('[data-ask]').classList.add('on');
+      await k.wait(1700);
+      await k.click(q('[data-answer]'));
+      q('[data-ask]').classList.remove('on');
+      line('');
+      line('<span class="d">&gt; The flight path</span>');
+      line('');
+      await k.moveTo(760, 470, 500);
+      await k.wait(500);
+      line('<span class="o">●</span> <span class="b">Write</span>(Space/Trip to Mars, as a map.html)');
+      await k.wait(900);
+      group(true);
+      show('trip');
+      select('trips');
+      q('[data-file="trips"]').classList.add('fresh');
+      q('.crumb').dataset.variants = 'steps';
+      line('');
+      line('<span class="o">●</span> Done. The first version is still there, next to the new one.');
+      await k.wait(1900);
+      const beside = q('[data-tool="beside"]');
+      await k.click(beside);
+      q('.crumb').dataset.variants = 'beside';
+      show('trips', true);
+      tool('beside', true);
+      agent(false);
+      await k.moveTo(700, 520, 600);
+      await k.wait(6200);
     },
 
     async components(k) {
@@ -501,6 +555,96 @@ export function mountDemo(root: HTMLElement) {
       line('');
       line('<span class="o">●</span> Done. I opened the page in Wownote and checked both states.');
       await k.wait(3000);
+    },
+
+    async mini(k) {
+      setTabs([TABS.solar, TABS.globe], 'globe');
+      show('globe', true);
+      q('[data-banner]').classList.add('on');
+      await k.wait(1500);
+      await k.click(q('[data-allow]'));
+      q('[data-banner]').classList.remove('on');
+      files('');
+      await k.wait(500);
+      // The pins it kept come back from the file, a line at a time.
+      q('[data-csv]').classList.add('open');
+      csv('Reading');
+      const pin = (p: typeof ADDED) => {
+        q(`[data-pin="${p.name}"]`).classList.add('on');
+        globe.state.pins.push({ ...p, at: performance.now() });
+      };
+      await k.wait(500);
+      for (const p of SAVED) { pin(p); await k.wait(650); }
+      await k.wait(500);
+      csv(null, '3 pins read');
+      await k.wait(900);
+      // Turned by hand, with the pointer.
+      await k.move(ball, 0.72, 0.6);
+      cursor.classList.add('down');
+      globe.state.spin = false;
+      const from = globe.state.lon, start = performance.now();
+      const turn = k.move(ball, 0.72 - (GLOBE_LON - from) * 0.0068, 0.55, 1000);
+      while (!k.fast && performance.now() - start < 900) {
+        const t = Math.min(1, (performance.now() - start) / 850);
+        globe.state.lon = from + (GLOBE_LON - from) * t * t * (3 - 2 * t);
+        await k.wait(16);
+      }
+      await turn;
+      globe.state.lon = GLOBE_LON;
+      cursor.classList.remove('down');
+      await k.wait(300);
+      const at = globe.spot(ADDED.lat, ADDED.lon);
+      await k.click(ball, at.x, at.y);
+      csv('Saving');
+      pin(ADDED);
+      await k.wait(1500);
+      csv(null, 'Saved');
+      await k.wait(1000);
+      const action = q('[data-action]');
+      await k.click(action);
+      dialog('send');
+      await k.wait(2300);
+      await k.click(q('[data-always]'));
+      dialog(null);
+      agent(true, 'Claude Code', 'Space/Earth globe.html');
+      await k.moveTo(760, 560, 400);
+      line('<span class="d">&gt; Add a fact to each place in Space/pins.csv.</span>');
+      line('');
+      await k.wait(1100);
+      line('<span class="o">●</span> <span class="b">Edit</span>(Space/pins.csv)');
+      line('<span class="g">  + Cairo, 30.0, 31.2, The pyramids nearby are 4,500 years old</span>');
+      line('<span class="d">    and 3 more lines</span>');
+      touch();
+      await k.wait(1100);
+      csv('Reading');
+      for (const p of qa('[data-pin]')) { p.classList.add('told'); await k.wait(400); }
+      line('');
+      line('<span class="o">●</span> Done. Each of your 4 pins has a fact now.');
+      await k.wait(700);
+      csv(null, '4 facts read');
+      await k.wait(900);
+      agent(false);
+      await k.wait(700);
+      if (k.fast) globe.draw();
+      // Each pin now opens its fact on the globe.
+      const card = q('[data-glcard]');
+      for (const p of [SAVED[0], SAVED[2], ADDED]) {
+        const spot = globe.spot(p.lat, p.lon);
+        await k.move(ball, spot.x, spot.y);
+        await k.press();
+        card.classList.remove('on');
+        card.children[0].textContent = p.name;
+        card.children[1].textContent = q(`[data-pin="${p.name}"] [data-fact]`).textContent!.slice(2);
+        const b = rectIn(ball, card.parentElement!), room = rectIn(card.parentElement!);
+        card.style.left = `${Math.min(b.x + spot.x * b.w + 14, room.w - 186)}px`;
+        // Below its pin, or above one near the bottom.
+        const y = b.y + spot.y * b.h;
+        card.style.top = `${spot.y > 0.7 ? y - 88 : y + 14}px`;
+        void card.offsetWidth;
+        card.classList.add('on');
+        await k.wait(2000);
+      }
+      await k.wait(1800);
     },
 
     async map(k) {
